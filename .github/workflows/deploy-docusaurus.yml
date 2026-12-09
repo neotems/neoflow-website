@@ -5,11 +5,11 @@ on:
     branches: ["main"]
     paths:
       - docs/**
-      - .github/workflows/deploy-pages.yml
+      - .github/workflows/deploy-docusaurus.yml
   pull_request:
     paths:
       - docs/**
-      - .github/workflows/deploy-pages.yml
+      - .github/workflows/deploy-docusaurus.yml
   workflow_dispatch:
 
 permissions:
@@ -25,32 +25,29 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        working-directory: source
         run: npm ci
 
       - name: Typecheck
-        working-directory: source
         run: npm run typecheck
 
       - name: Build site
-        working-directory: source
         env:
           DOCUSAURUS_SITE_URL: ${{ vars.DOCUSAURUS_SITE_URL || 'https://flow.helpenx.com' }}
           DOCUSAURUS_BASE_URL: ${{ vars.DOCUSAURUS_BASE_URL || '/' }}
         run: npm run build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v3
         with:
           path: build
 
@@ -68,4 +65,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4

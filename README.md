@@ -4,7 +4,7 @@ Docusaurus site for the NeoFlow documentation and project homepage.
 
 - Content source: [`docs`](docs)
 - Landing page: `src/pages/index.tsx`
-- Deployment: [`.github/workflows/pages.yml`](../../.github/workflows/pages.yml) via GitHub Pages artifacts
+- Source: [`https://github.com/neopen/neoflow`](https://github.com/neopen/neoflow) 
 
 ## Local development
 
