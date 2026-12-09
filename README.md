@@ -35,3 +35,18 @@ The build reads two optional repository variables; both already default to produ
 `neopen.github.io`, then enable **Enforce HTTPS** in the Pages settings after
 DNS verification. Override `DOCUSAURUS_SITE_URL` and `DOCUSAURUS_BASE_URL` only
 for preview deployments or a different domain.
+
+
+
+## License
+
+This project is licensed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0).
+
+You are free to share and adapt this project for any purpose,
+including commercial use, provided that appropriate attribution
+is given.
+
+See the [LICENSE](LICENSE) file or
+https://creativecommons.org/licenses/by/4.0/
+for the full license terms.
