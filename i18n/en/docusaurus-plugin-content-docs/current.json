@@ -1,0 +1,34 @@
+{
+  "version.label": {
+    "message": "Next",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.开始使用": {
+    "message": "Get started",
+    "description": "The label for category '开始使用' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.功能详解": {
+    "message": "Features",
+    "description": "The label for category '功能详解' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.核心概念": {
+    "message": "Core concepts",
+    "description": "The label for category '核心概念' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.接口与协议": {
+    "message": "Interfaces & protocols",
+    "description": "The label for category '接口与协议' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.运行与维护": {
+    "message": "Operations",
+    "description": "The label for category '运行与维护' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.参考": {
+    "message": "Reference",
+    "description": "The label for category '参考' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.版本规划": {
+    "message": "Roadmap",
+    "description": "The label for category '版本规划' in sidebar 'docs'"
+  }
+}

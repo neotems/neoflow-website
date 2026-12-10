@@ -1,0 +1,66 @@
+{
+  "link.title.文档": {
+    "message": "Docs",
+    "description": "The title of the footer links column with title=文档 in the footer"
+  },
+  "link.title.项目": {
+    "message": "Project",
+    "description": "The title of the footer links column with title=项目 in the footer"
+  },
+  "link.title.HelpenX": {
+    "message": "HelpenX",
+    "description": "The title of the footer links column with title=HelpenX in the footer"
+  },
+  "link.item.label.文档总览": {
+    "message": "Docs overview",
+    "description": "The label of footer link with label=文档总览 linking to /docs"
+  },
+  "link.item.label.快速开始": {
+    "message": "Quick start",
+    "description": "The label of footer link with label=快速开始 linking to /docs/quickstart"
+  },
+  "link.item.label.架构设计": {
+    "message": "Architecture",
+    "description": "The label of footer link with label=架构设计 linking to /docs/architecture"
+  },
+  "link.item.label.HTTP 接口": {
+    "message": "HTTP API",
+    "description": "The label of footer link with label=HTTP 接口 linking to /docs/api"
+  },
+  "link.item.label.传输与消息": {
+    "message": "Transport",
+    "description": "The label of footer link with label=传输与消息 linking to /docs/transport"
+  },
+  "link.item.label.运维手册": {
+    "message": "Operations",
+    "description": "The label of footer link with label=运维手册 linking to /docs/operations"
+  },
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/neopen/neoflow"
+  },
+  "link.item.label.Issues": {
+    "message": "Issues",
+    "description": "The label of footer link with label=Issues linking to https://github.com/neopen/neoflow/issues"
+  },
+  "link.item.label.路线图": {
+    "message": "Roadmap",
+    "description": "The label of footer link with label=路线图 linking to /docs/roadmap"
+  },
+  "link.item.label.官网": {
+    "message": "Website",
+    "description": "The label of footer link with label=官网 linking to https://helpenx.com/"
+  },
+  "link.item.label.NeoTask": {
+    "message": "NeoTask",
+    "description": "The label of footer link with label=NeoTask linking to https://github.com/neopen/neotask"
+  },
+  "link.item.label.Shared Contracts": {
+    "message": "Shared Contracts",
+    "description": "The label of footer link with label=Shared Contracts linking to https://github.com/neopen/helpenx-shared-contracts"
+  },
+  "copyright": {
+    "message": "Copyright © 2026 neopen (余一叶知秋尽). Licensed under Apache-2.0.",
+    "description": "The footer copyright"
+  }
+}

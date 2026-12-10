@@ -18,13 +18,34 @@ const config: Config = {
   clientModules: [require.resolve('./src/clientModules/mermaidZoom.ts')],
   i18n: {
     defaultLocale: 'zh-Hans',
-    locales: ['zh-Hans'],
+    locales: ['zh-Hans', 'en'],
+    localeConfigs: {
+      'zh-Hans': {label: '简体中文', htmlLang: 'zh-CN'},
+      en: {label: 'English', htmlLang: 'en'},
+    },
   },
   markdown: {
     mermaid: true,
     format: 'md',
   },
-  themes: ['@docusaurus/theme-mermaid'],
+  themes: [
+    '@docusaurus/theme-mermaid',
+    [
+      require.resolve('@easyops-cn/docusaurus-search-local'),
+      {
+        hashed: 'filename',
+        language: ['zh', 'en'],
+        indexDocs: true,
+        indexBlog: false,
+        indexPages: false,
+        docsRouteBasePath: 'docs',
+        highlightSearchTermsOnTargetPage: true,
+        searchResultLimits: 8,
+        searchBarShortcut: true,
+        searchBarPosition: 'right',
+      },
+    ],
+  ],
   presets: [
     [
       'classic',
@@ -70,6 +91,23 @@ const config: Config = {
           label: '路线图',
           position: 'left',
         },
+        {
+          type: 'dropdown',
+          label: '生态',
+          position: 'left',
+          items: [
+            {label: 'HelpenX Hub', href: 'https://helpenx.com/'},
+            {label: 'NeoTask', href: 'https://task.helpenx.com/'},
+            {
+              label: 'Shared Contracts',
+              href: 'https://github.com/neopen/helpenx-shared-contracts',
+            },
+            {label: '技术博客', href: 'https://pengline.cn'},
+            {label: '社区', href: 'https://github.com/neopen/neoflow/discussions'},
+            {label: '更新日志', href: 'https://github.com/neopen/neoflow/releases'},
+          ],
+        },
+        {type: 'localeDropdown', position: 'right'},
         {
           href: 'https://github.com/neopen/neoflow',
           label: 'GitHub',
