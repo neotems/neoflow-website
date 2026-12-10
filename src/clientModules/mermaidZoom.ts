@@ -1,3 +1,9 @@
+// Mermaid 的 tooltip 处理会调用 selection.transition()，该方法由 d3-transition
+// 对 d3-selection 做原型补丁后提供。d3 声明了 sideEffects:false，webpack 会摇掉
+// 这个补丁，悬浮图表节点时会报 "tooltipElem.transition is not a function"。
+// 这里显式引入 d3-transition（声明 sideEffects:true）恢复补丁。
+import 'd3-transition';
+
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 8;
 const CONTAINER = '.docusaurus-mermaid-container';
