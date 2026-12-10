@@ -303,7 +303,7 @@ function buildLightbox(): Lightbox {
       e.preventDefault();
       fit();
     } else if (e.key === 'Tab') {
-      const focusable = [...box.querySelectorAll<HTMLButtonElement>('button')];
+      const focusable = Array.from(box.querySelectorAll<HTMLButtonElement>('button'));
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (e.shiftKey && document.activeElement === first) {
