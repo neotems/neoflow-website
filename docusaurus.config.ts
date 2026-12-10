@@ -15,6 +15,7 @@ const config: Config = {
   projectName: 'neoflow',
   trailingSlash: false,
   onBrokenLinks: 'warn',
+  clientModules: [require.resolve('./src/clientModules/mermaidZoom.ts')],
   i18n: {
     defaultLocale: 'zh-Hans',
     locales: ['zh-Hans'],
