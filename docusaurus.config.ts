@@ -97,12 +97,13 @@ const config: Config = {
           position: 'left',
           items: [
             {label: 'HelpenX Hub', href: 'https://helpenx.com/'},
-            {label: 'NeoTask', href: 'https://task.helpenx.com/'},
+            {label: 'NeoTask SDK', href: 'https://task.helpenx.com/'},
             {
               label: 'Shared Contracts',
-              href: 'https://github.com/neopen/helpenx-shared-contracts',
+              href: 'https://github.com/neotems/helpenx-community-contracts',
             },
-            {label: '技术博客', href: 'https://pengline.cn'},
+            
+			{label: '技术博客', href: 'https://pengline.cn'},
             {label: '社区', href: 'https://github.com/neopen/neoflow/discussions'},
             {label: '更新日志', href: 'https://github.com/neopen/neoflow/releases'},
           ],
@@ -110,8 +111,9 @@ const config: Config = {
         {type: 'localeDropdown', position: 'right'},
         {
           href: 'https://github.com/neopen/neoflow',
-          label: 'GitHub',
           position: 'right',
+		  className: 'header-github-link',
+          'aria-label': 'GitHub repository',
         },
       ],
     },
