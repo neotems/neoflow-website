@@ -136,6 +136,7 @@ const config: Config = {
           items: [
             {label: 'GitHub', href: 'https://github.com/neopen/neoflow'},
             {label: 'Issues', href: 'https://github.com/neopen/neoflow/issues'},
+            {label: '联系邮箱', href: 'mailto:neopen.dev@gmail.com'},
             {label: '路线图', to: '/docs/roadmap'},
           ],
         },

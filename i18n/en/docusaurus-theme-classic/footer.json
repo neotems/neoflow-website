@@ -43,6 +43,10 @@
     "message": "Issues",
     "description": "The label of footer link with label=Issues linking to https://github.com/neopen/neoflow/issues"
   },
+  "link.item.label.联系邮箱": {
+    "message": "Contact email",
+    "description": "The label of footer link with label=联系邮箱 linking to mailto:neopen.dev@gmail.com"
+  },
   "link.item.label.路线图": {
     "message": "Roadmap",
     "description": "The label of footer link with label=路线图 linking to /docs/roadmap"
