@@ -149,7 +149,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} neopen (余一叶知秋尽). Licensed under Apache-2.0.`,
+      copyright: `© ${new Date().getFullYear()} NeoFlow · 由 <a href="https://pengline.cn" target="_blank" rel="noopener">NeoPen 作者</a> 维护 · 基于 Apache-2.0 许可证开源`,
     },
     prism: {
       theme: prismThemes.github,

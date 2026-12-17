@@ -64,7 +64,7 @@
     "description": "The label of footer link with label=Shared Contracts linking to https://github.com/neopen/helpenx-shared-contracts"
   },
   "copyright": {
-    "message": "Copyright © 2026 neopen (余一叶知秋尽). Licensed under Apache-2.0.",
+    "message": "© 2026 NeoFlow · Maintained by the <a href=\"https://pengline.cn\" target=\"_blank\" rel=\"noopener\">NeoPen author</a> · Open source under the Apache-2.0 License",
     "description": "The footer copyright"
   }
 }
