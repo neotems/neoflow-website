@@ -21,6 +21,13 @@ neoflow <command> [flags]
 
 When no command is specified, it is equivalent to `serve`. An unknown command returns a non-zero exit code and lists the supported commands.
 
+## Use Cases
+
+- Use `serve` to start the full control plane (HTTP API, probes, background loops, and message consumption).
+- Use `migrate` to run database migrations explicitly before a release.
+- Use `validate` as a side-effect-free gate for workflow definitions in CI.
+- Use `outbox list` / `outbox replay` to troubleshoot and replay dead-lettered messages.
+
 ## 1. serve
 
 ```bash
@@ -100,5 +107,12 @@ neoflow outbox replay --all --limit 100
 | Non-zero | Invalid flags, configuration error, database/migration failure, invalid definition, or runtime startup failure |
 
 An invalid definition in `validate` is an expected outcome but still exits with a non-zero code so pipelines can block on it.
+
+## Notes and Recommendations
+
+- Without `NEOFLOW_DB_DSN`, `serve` provides only read-only probes; configuring Redis without a DSN fails startup outright.
+- Startup does not migrate automatically; production releases must run backward-compatible migrations first, then roll the application.
+- `validate` exits with a non-zero code for an invalid definition so pipelines can block on it; it does not write to the database or create a Workflow.
+- `outbox replay`'s `--ids` and `--all` are mutually exclusive; replay only affects messages that are unpublished and still dead-lettered, and repeated execution returns `0`.
 
 Related: [Quick Start](quickstart.md), [Configuration Reference](configuration.md), [Operations Manual](operations.md).

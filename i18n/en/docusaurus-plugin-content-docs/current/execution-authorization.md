@@ -7,6 +7,12 @@ description: States, renewal, expiry, revocation, and stale-generation rejection
 
 NeoFlow uses `Assignment + Lease + FencingToken` to express "who is authorized to run a given node, within what time window, and under which execution generation". The three must be created in the same transaction; any authorization from an older generation is no longer valid.
 
+## Use Cases
+
+- Understand the authorization model of "who is authorized to run a given node, within what window, and under which generation".
+- Handle Worker accept/reject, lease renewal, expiry, and revocation flows.
+- Troubleshoot rejected results, rejected renewals, nodes repeatedly requeued, and pauses that never take effect.
+
 ## 1. The three objects
 
 | Object | Purpose | Key fields |
@@ -102,5 +108,13 @@ If a command is rejected, fails, or has not taken effect by `apply_deadline_at`,
 | Renewal rejected | Lease already expired, Worker mismatch, requested window exceeds the limit |
 | Node repeatedly requeued | Worker rejects/loses connection, Lease too short, execution timeout configured too tight |
 | Pause never takes effect | Worker does not return ACK/result, or `apply_deadline_at` has passed |
+
+## Notes and Recommendations
+
+- Assignment, Lease, and FencingToken must be created in the same transaction, and any older-generation authorization is no longer valid; Workers must deduplicate and validate by `execution_id + fencing_token`.
+- After accepting, schedule renewal at 2/3 of the lease validity period; accepting the same authorization repeatedly should return the same outcome and must not create a new local execution.
+- The approved expiry does not exceed `now + 5m`; repeated requests with the same `renewal_id` do not increment `renew_count` again.
+- Expiry or revocation is not best effort: result validation rejects submissions with a non-current `execution_id` or a stale `fencing_token`.
+- When a control command is rejected, fails, or has not taken effect by `apply_deadline_at`, the control plane fail-closed terminates the run.
 
 Related: [Scheduling and dispatch](scheduling.md), [State machine](state-machine.md), [Recovery and reconciliation](recovery.md).

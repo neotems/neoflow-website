@@ -8,6 +8,13 @@ description: 'NeoFlow HTTP API: probes, metrics, Workflow Definition, run lifecy
 **Version**: v1.2
 **Status**: Operational probes, the Workflow Definition API, and the Workflow Run lifecycle (start, query, cancel, history) are implemented; the Execution / Human Interaction APIs are pending. v0.4 plans to add run inputs/outputs, a run event timeline, and Incident- and timer-related endpoints.
 
+## Use Cases
+
+- Use the `/healthz` and `/readyz` probes to integrate liveness and readiness checks into the orchestrator, driving load balancer draining and restart policies.
+- Create, query, and publish Workflow definition versions, and start, query, cancel, pause, or resume a run.
+- Use the validation endpoint in CI or before a release as a side-effect-free gate for definition documents.
+- Scrape `/metrics` for Outbox delivery metrics and observe retry and dead-letter trends.
+
 ## 1. General Conventions
 
 - Only JSON responses are supported, with `Content-Type: application/json; charset=utf-8`.
@@ -226,3 +233,11 @@ Paths, request bodies, and response fields for unimplemented endpoints must firs
 ## 5. Interface with NeoTask
 
 Message types and fields between NeoFlow ↔ NeoTask follow the contract specification **HEPX-SC-INT-002** (maintained by the authoritative contract source repository). Transport adapters are not implemented inside the `api` package.
+
+## Notes and Recommendations
+
+- The create, query, and publish endpoints require `NEOFLOW_DB_DSN`; without it they return `503` (`storage_unavailable`). Validation endpoints do not depend on storage and remain callable.
+- Tenant identity is injected by the upstream gateway via `X-NeoFlow-Tenant-ID`; deployments must strip a client-supplied header of the same name and must not expose NeoFlow directly to untrusted clients.
+- The `workflow_id` in a publish request body must match the path, otherwise `400 workflow_id_mismatch` is returned; a workflow has at most one active run at a time, and operations not allowed in the current state return `409 invalid_state`.
+- Metrics are in-process cumulative counters that reset on restart; in multi-replica deployments Prometheus aggregates per instance, so do not infer global totals from a single instance.
+- The current run start does not accept business input, and the `task_input` dispatched to the execution plane is empty; node inputs/outputs and the run event timeline fall under the v0.4 scope.

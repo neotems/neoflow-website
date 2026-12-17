@@ -8,6 +8,12 @@ description: NeoFlow probes, metrics, logs, background loops, fault handling, de
 **Version**: v1.2
 **Applies to**: v0.3 single control plane deployment. Basic Prometheus metrics are available; distributed tracing and auditing are not yet implemented.
 
+## Use Cases
+
+- Understand probe, metric, log, and background-loop semantics to establish a daily monitoring baseline.
+- Quickly locate problems using the startup-failure and runtime-fault tables.
+- Perform manual dead-letter replay, graceful shutdown, configuration changes, and upgrade/rollback.
+
 ## 1. Probe Semantics
 
 | Probe | Endpoint | Criterion | Failure action |
@@ -164,3 +170,11 @@ The orchestrator's termination grace period must be longer than the shutdown tim
 - No audit log: state change auditing depends on the future `audit_logs`.
 
 The above will land in Phase 16. Until then, troubleshooting relies primarily on structured logs, probes, and basic metrics.
+
+## Notes and Recommendations
+
+- An unavailable dependency must not cause the process to exit; a readiness failure only means traffic is temporarily not accepted. Startup failures follow a fail-fast design with no degraded retries.
+- Redis only handles transport and caching; authoritative state always lives in PostgreSQL, so do not derive execution authorization or task state from Redis data.
+- Logs never record request bodies, DSNs, or credentials; new logs must not contain secret material.
+- The orchestrator's termination grace period must be longer than `NEOFLOW_SHUTDOWN_TIMEOUT`.
+- Control-plane background loops run at 1-second intervals; a loop failure only logs a warning and retries on the next round without exiting the process.

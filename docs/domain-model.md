@@ -10,6 +10,12 @@ description: NeoFlow 标识符、聚合边界、领域事件与错误语义。
 
 跨服务字段以 Shared Contracts 为准，本文描述 NeoFlow 内部模型与边界，不复制 Schema。
 
+## 使用场景
+
+- 区分 Workflow、Run、Node Execution、Assignment 等标识符，避免混用。
+- 理解聚合边界与"一个事务只修改一个聚合"的约束。
+- 理解领域事件（outbox 写出）与错误语义，正确映射到 HTTP 语义。
+
 ## 1. 标识符
 
 | 标识 | 含义 | 说明 |
@@ -146,3 +152,11 @@ description: NeoFlow 标识符、聚合边界、领域事件与错误语义。
 | `ErrRevisionConflict` | 乐观锁失败 | 重读后重试或返回 409 |
 
 领域错误（如非法状态迁移）由 `statemachine.InvalidTransitionError` 表达，包含实体、当前状态、目标状态，便于定位。
+
+## 注意事项与建议
+
+- 不得混用 Workflow ID、Execution ID、Assignment ID；跨服务标识遵循 `common/identifier.schema.json` 的 1–256 字符不透明字符串约束。
+- 一个事务只修改一个聚合，跨聚合一致性由用例编排与 outbox 事件达成。
+- 聚合变更入口只有 `New`、`TransitionTo`、`PublishDefinition`；终态不可再迁移。
+- `PublishDefinition` 仅允许 `DRAFT` / `READY` 调用，运行中与终态拒绝发布。
+- 事件只描述已提交的事实，不携带未落库的意图；Payload 字段使用 snake_case 与契约命名一致。

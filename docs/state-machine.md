@@ -9,6 +9,12 @@ description: Workflow、Run、Node Execution 与 Assignment 的状态迁移、�
 
 NeoFlow 的所有生命周期状态变更都必须经过状态机校验。禁止通过直接更新数据库字段绕过状态机。
 
+## 使用场景
+
+- 理解 Workflow、Run、NodeExecution、Assignment 的状态迁移与终态。
+- 按"新增状态机"步骤为新实体建模状态与迁移表。
+- 理解合法迁移如何与 revision 乐观锁、outbox 事件协同持久化。
+
 ## 1. 通用状态机
 
 `internal/domain/statemachine` 提供泛型实现：
@@ -145,3 +151,11 @@ Lease 与 Assignment 同步：`ACTIVE → EXPIRED`（完成或接受超时），
 3. 为每个状态至少写一条合法迁移与一条非法迁移测试。
 4. 若状态为跨服务共享枚举，必须先核对契约仓库，不得自行新增取值。
 5. 仓储更新必须携带 revision，禁止无条件覆盖。
+
+## 注意事项与建议
+
+- 禁止绕过状态机直接更新数据库字段。
+- 自迁移被禁止；需要记录重复操作的场景由上层按幂等处理，不引入状态变化。
+- 终态不可再迁移；`PAUSING` / `CANCELLING` 中间态不得跳到终态之外的任意状态。
+- 仓储更新必须携带 revision，禁止无条件覆盖。
+- 若状态为跨服务共享枚举，必须先核对契约仓库，不得自行新增取值。

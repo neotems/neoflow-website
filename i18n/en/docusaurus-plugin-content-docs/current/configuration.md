@@ -7,6 +7,12 @@ description: NeoFlow YAML configuration structure, environment variables, priori
 
 Configuration priority: **defaults < YAML file (`NEOFLOW_CONFIG`) < environment variables**. YAML uses strict field validation, and unknown fields prevent startup. When an environment variable is unset, the file or default value is retained.
 
+## Use Cases
+
+- Configure the server listen address, logging, database DSN, contract directory, and Redis Streams parameters.
+- Choose the right combination: probes/contract checks only, a full local control plane, or API mode without Redis.
+- Override YAML and defaults via environment variables and inject the sensitive database DSN.
+
 ## 1. YAML Structure
 
 ```yaml
@@ -110,6 +116,13 @@ Any failed constraint prevents startup with no degradation.
 
 - After changing environment variables or YAML, the process must be restarted; hot reload is not supported.
 - The contract directory is loaded once at startup; updating contracts requires a restart.
+- Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
+
+## Notes and Recommendations
+
+- Priority is defaults < YAML (`NEOFLOW_CONFIG`) < environment variables; YAML is strictly validated and unknown fields prevent startup.
+- Any failed validation constraint prevents startup with no degradation; configuring Redis without a DSN fails startup.
+- After changing environment variables or YAML, the process must be restarted; hot reload is not supported and the contract directory is loaded once at startup.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 
 Related: [Deployment](deployment.md), [Operations Manual](operations.md), [Quick Start](quickstart.md).

@@ -9,6 +9,12 @@ description: PostgreSQL authoritative state, table schemas, Outbox/Inbox, concur
 **Database**: PostgreSQL  
 **Current status**: Migrations `0001`–`0015` have landed, covering definitions, runs, node executions (including start time), authorizations/leases, Worker registration, Outbox/Inbox, sandbox fields, priority, progress, Outbox retry/dead letter, control requests (including apply deadline), checkpoint references, recovery records (including ReplaySafety), and lease renewal records. Tables for human interaction, audit, and the v0.4 run inputs/results, event history, timers, Incident, and policy decisions still await supplementary migrations.
 
+## Use Cases
+
+- Establish the authoritative state source: PostgreSQL is the single authority for core state, while Redis only carries transport, caching, and rebuildable data.
+- Understand the landed table schemas, Outbox/Inbox, concurrency control, and the migration strategy.
+- Consult the supplementary migration plan and table constraints before introducing new data structures or behaviors.
+
 ## 1. Authoritative storage principles
 
 - PostgreSQL is the single authoritative source for core state such as Workflow, Execution, Assignment, Lease, and Recovery.
@@ -116,3 +122,12 @@ FencingToken must come from an atomic database operation; local counters must no
 ## 7. Backup and recovery
 
 Lands in Phase 17: periodic full backups + WAL archiving, with recovery drills recorded in `docs/operations.md`. No production backup guarantee is provided at the current stage.
+
+## Notes and Recommendations
+
+- Redis must not be the sole basis for execution authorization; in-memory adapters are for tests and local development only.
+- FencingToken must come from an atomic database operation; local counters must not be used and the value must not regress after a restart.
+- Outbox messages must share the transaction with the business update; in multi-instance deployments claiming relies on row locks, and an in-process queue must not be the sole source.
+- Migrations are forward-only with no rollback; fixes are made by adding new migrations, and manual table creation is prohibited in production.
+- Large payloads must not go into the main tables—use `result_ref` / Artifact references; validate key queries with `EXPLAIN (ANALYZE, BUFFERS)` before launch.
+- No production backup guarantee is provided at the current stage; periodic backups and WAL archiving land in Phase 17.

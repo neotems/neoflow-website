@@ -9,6 +9,12 @@ description: PostgreSQL 权威状态、表结构、Outbox/Inbox、并发控制�
 **数据库**：PostgreSQL  
 **当前状态**：迁移 `0001`–`0015` 已落地，覆盖定义、运行、节点执行（含开始时间）、授权/租约、Worker 注册、Outbox/Inbox、沙箱字段、优先级、进度、Outbox 重试/死信、控制请求（含生效截止）、检查点引用、恢复记录（含 ReplaySafety）与租约续期记录；人工介入、审计以及 v0.4 的运行输入/结果、事件史、定时器、Incident 与策略决策等表仍待后续迁移补充。
 
+## 使用场景
+
+- 明确状态权威来源：PostgreSQL 是核心状态唯一权威，Redis 仅承担传输、缓存与可重建数据。
+- 理解已落地表结构、Outbox/Inbox、并发控制与迁移策略。
+- 规划新的数据结构或演进行为时，对照后续迁移计划与建表约束。
+
 ## 1. 权威存储原则
 
 - PostgreSQL 是 Workflow、Execution、Assignment、Lease、Recovery 等核心状态的唯一权威来源。
@@ -116,3 +122,12 @@ FencingToken 必须来自数据库原子操作，不得使用本地计数器，�
 ## 7. 备份与恢复
 
 Phase 17 落地：定期全量备份 + WAL 归档，恢复演练记录在 `docs/operations.md`。当前阶段不提供生产备份承诺。
+
+## 注意事项与建议
+
+- Redis 不得作为执行授权的唯一依据；内存适配器仅用于测试与本地开发。
+- FencingToken 必须来自数据库原子操作，不得使用本地计数器，进程重启后不得回退。
+- Outbox 消息必须与业务更新同事务；多实例投递依赖行锁抢占，不得以进程内队列作为唯一来源。
+- 迁移只前进不回滚，修复通过新增迁移完成；生产环境不得手工建表。
+- 大 payload 不入主表，使用 `result_ref` / Artifact 引用；上线前用 `EXPLAIN (ANALYZE, BUFFERS)` 验证关键查询。
+- 当前阶段不提供生产备份承诺，定期备份与 WAL 归档在 Phase 17 落地。

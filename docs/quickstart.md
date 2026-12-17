@@ -7,6 +7,12 @@ description: 从零启动 NeoFlow 控制面：环境变量、Compose/本地运�
 
 本页目标：在本地启动 NeoFlow，验证定义、创建一次运行，并确认探针与指标正常。示例默认使用 Docker Compose 提供的 PostgreSQL 与 Redis。
 
+## 使用场景
+
+- 从零在本地启动依赖、迁移并拉起控制面。
+- 校验工作流定义并完成一次创建/启动运行的 API 冒烟测试。
+- 依据常见失败表排查首次启动与就绪问题。
+
 ## 1. 前置条件
 
 | 依赖 | 版本/说明 |
@@ -152,5 +158,12 @@ go run ./cmd/neoflow outbox replay --ids <id-1>,<id-2>
 | 创建定义 422 | YAML 非法、边引用未知节点、定义版本不合法 | 先运行 `validate` 并查看 `code` |
 | 启动运行 409 | 已有活动运行或状态不允许 | 查询当前运行，必要时取消后重试 |
 | 节点一直 `READY` | 无匹配 Worker、容量已满、心跳过期或沙箱能力不满足 | 检查 Worker 注册、心跳与广告能力 |
+
+## 注意事项与建议
+
+- 启动不会自动迁移，必须先执行 `migrate`。
+- 配置了 Redis 但缺少 DSN 会启动失败，报 `redis transport requires a database dsn`。
+- 没有已注册 Worker 时调度器不派发是预期行为，注册契约兼容 Worker 后才会产生 `execution.assign`。
+- 创建定义返回 `422` 时先运行 `validate` 并查看稳定 `code`；启动运行返回 `409` 表示已有活动运行或状态不允许。
 
 更多运行时故障与后台循环见[运维手册](operations.md)。

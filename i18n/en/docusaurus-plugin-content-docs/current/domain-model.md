@@ -10,6 +10,12 @@ description: NeoFlow identifiers, aggregate boundaries, domain events, and error
 
 Cross-service fields follow Shared Contracts. This document describes NeoFlow's internal model and boundaries and does not duplicate the schema.
 
+## Use Cases
+
+- Distinguish Workflow, Run, Node Execution, Assignment, and other identifiers to avoid mixing them up.
+- Understand aggregate boundaries and the "one transaction modifies only one aggregate" constraint.
+- Understand domain events (written through the outbox) and error semantics, and map them to HTTP semantics correctly.
+
 ## 1. Identifiers
 
 | Identifier | Meaning | Notes |
@@ -146,3 +152,11 @@ Event conventions:
 | `ErrRevisionConflict` | Optimistic lock failure | Re-read and retry, or return 409 |
 
 Domain errors (such as illegal state transitions) are expressed by `statemachine.InvalidTransitionError`, which includes the entity, current state, and target state for easy diagnosis.
+
+## Notes and Recommendations
+
+- Never mix Workflow ID, Execution ID, and Assignment ID; cross-service identifiers follow the 1–256 character opaque string constraint of `common/identifier.schema.json`.
+- One transaction modifies only one aggregate; cross-aggregate consistency is achieved through use-case orchestration and outbox events.
+- The only mutation entry points are `New`, `TransitionTo`, and `PublishDefinition`; terminal states cannot transition again.
+- `PublishDefinition` is allowed only in `DRAFT` / `READY`; running and terminal workflows reject publication.
+- Events describe only committed facts and carry no intent that has not been persisted; Payload fields use snake_case consistent with contract naming.

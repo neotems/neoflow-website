@@ -7,6 +7,12 @@ description: Reconciliation flows after heartbeat loss, Lease expiry, and execut
 
 NeoFlow separates "failure detection" from "recovery decisions": heartbeat timeouts and Lease expiry are only signals. You must reconcile first, then decide whether to requeue based on ReplaySafety and execution state. Not every failure can be retried automatically.
 
+## Use Cases
+
+- Understand the separation between "failure detection" and "recovery decisions", and avoid treating heartbeat timeout or Lease expiry directly as failure.
+- Use the ReplaySafety decision matrix to choose requeue, manual, or abort.
+- Handle heartbeat-loss reconciliation, checkpoint recovery context, and execution state inventory reconciliation.
+
 ## 1. Failure signals
 
 | Signal | Detection method | Counts as failure |
@@ -124,5 +130,13 @@ The control plane consumption path is currently implemented, but the NeoTask ada
 - The real NeoTask does not yet report `execution-inventory`; the cross-repository loop is still incomplete.
 - Automatic `RETRY` (distinct from `REQUEUE`) is not yet implemented; safe requeue currently uses `REQUEUE` uniformly.
 - Event gap repair and run replay are planned for later versions; see the [roadmap](roadmap.md).
+
+## Notes and Recommendations
+
+- Automatic `REQUEUE` applies only when `SAFE`, the node is still `RUNNING`, the generation matches, attempts are not exhausted, and an available Worker exists; `CONDITIONAL` / `UNSAFE` / `UNKNOWN` escalate to manual or abort.
+- Automatic `RETRY` is not yet implemented; safe requeue currently uses `REQUEUE` uniformly.
+- Terminal executions and generation conflicts use `ForceManual` to skip automatic requeue, avoiding running a completed or suspicious execution again.
+- After the old Worker reconnects, results submitted with an old `execution_id` or old `fencing_token` are rejected.
+- The control plane provides no bypass to "force overwrite an old generation"; manual handling is completed by re-triggering the recovery request, cancelling the run, or fixing the Worker and re-dispatching.
 
 Related: [Execution authorization](execution-authorization.md), [Transport and messaging](transport.md), [Operations manual](operations.md).

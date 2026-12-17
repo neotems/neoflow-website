@@ -7,6 +7,12 @@ description: 心跳失联、Lease 过期与执行失败后的对账流程、Repl
 
 NeoFlow 把“故障检测”和“恢复决策”分开：心跳超时、Lease 过期只是信号，必须先对账，再按 ReplaySafety 与执行状态决定是否重排。不是所有失败都可以自动重试。
 
+## 使用场景
+
+- 理解"故障检测"与"恢复决策"分离，避免把心跳超时/Lease 过期直接当作失败。
+- 依据 ReplaySafety 决策矩阵判断重排、人工或中止。
+- 处理心跳失联对账、检查点恢复上下文与执行状态清单对账。
+
 ## 1. 故障信号
 
 | 信号 | 检测方式 | 是否等于失败 |
@@ -124,5 +130,13 @@ Agent 在能力广告中声明 `replay_safety`：
 - 真实 NeoTask 尚未上报 `execution-inventory`，跨仓闭环仍未完成。
 - 自动 `RETRY`（区别于 `REQUEUE`）尚未实现；当前安全重排统一使用 `REQUEUE`。
 - 事件缺口修复与运行重放属于后续版本，见[路线图](roadmap.md)。
+
+## 注意事项与建议
+
+- 只有 `SAFE` 且节点仍 `RUNNING`、代际匹配、尝试未耗尽、存在可用 Worker 时才自动 `REQUEUE`；`CONDITIONAL` / `UNSAFE` / `UNKNOWN` 转人工或中止。
+- 自动 `RETRY` 尚未实现，当前安全重排统一使用 `REQUEUE`。
+- 终态执行与代际冲突通过 `ForceManual` 跳过自动重排，避免把已完成或可疑执行再跑一遍。
+- 旧 Worker 恢复通信后，提交旧 `execution_id` 或旧 `fencing_token` 的结果会被拒绝。
+- 控制面不提供"强制覆盖旧代际"的旁路，人工处理通过重触发恢复请求、取消运行或修复 Worker 后重派完成。
 
 相关：[执行授权](execution-authorization.md)、[传输与消息](transport.md)、[运维手册](operations.md)。

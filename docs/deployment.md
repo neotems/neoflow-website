@@ -8,6 +8,12 @@ description: NeoFlow 构建、容器镜像、Compose、环境变量、优雅关�
 **版本**：v1.0  
 **状态**：可构建、可容器化运行；Compose 会自动执行数据库迁移，生产备份尚未实现。
 
+## 使用场景
+
+- 从源码构建单文件静态二进制，或构建、拉取多架构容器镜像。
+- 用 Docker Compose 一键启动 PostgreSQL、Redis、迁移服务与控制面。
+- 理解发布流程（release-please、GoReleaser、镜像推送）与标签体系。
+
 ## 1. 构建
 
 ```bash
@@ -171,3 +177,11 @@ docker compose down -v    # 同时删除 PostgreSQL/Redis 数据，谨慎使用
 | NeoTask 适配未完成 | NeoTask 1.x 尚无 assignment/lease 适配器；当前闭环由契约兼容 Worker 验证，不是真实跨面验收 | v0.2.1 Phase 25 |
 | 跨面契约缺口 | checkpoint、recovery、control fencing、artifact 引用与错误码未闭环 | 契约 0.3.0 + Phase 25 |
 | 镜像依赖外部契约 | Compose 需挂载公开契约仓库 `helpenx-community-contracts` | 后续内置契约 |
+
+## 注意事项与建议
+
+- 契约仓库需克隆到同级目录 `../helpenx-community-contracts`；启动时契约加载失败是致命错误，进程退出。
+- 镜像不内置契约文件，运行时必须挂载；镜像内无 shell，排障依赖日志与探针，不要 `docker exec` 进入容器。
+- 敏感值（DSN）通过环境变量注入，不写入镜像；显式设置 `NEOFLOW_ENV=production` 与 `NEOFLOW_LOG_LEVEL=info`。
+- 容器 termination grace period 必须大于 `NEOFLOW_SHUTDOWN_TIMEOUT`。
+- 当前无认证与授权、无生产备份，生产注意仅限内网/开发并依赖网关注入租户头。

@@ -8,6 +8,13 @@ description: NeoFlow HTTP API：探针、指标、Workflow Definition、运行�
 **版本**：v1.2  
 **状态**：已实现运维探针、Workflow Definition API 与 Workflow Run 生命周期（启动、查询、取消、历史）；Execution / Human Interaction API 待实现。v0.4 计划增加运行输入/输出、运行事件时间线、Incident 与定时器相关端点。
 
+## 使用场景
+
+- 通过 `/healthz`、`/readyz` 探针接入编排系统的存活与就绪检查，配合负载均衡摘除与重启策略。
+- 创建、查询、发布 Workflow 定义版本，以及启动、查询、取消、暂停、恢复一次运行。
+- 在 CI 或发布前使用校验端点对定义文档做无副作用门禁。
+- 通过 `/metrics` 抓取 Outbox 投递指标，观察重试与死信趋势。
+
 ## 1. 通用约定
 
 - 仅支持 JSON 响应，`Content-Type: application/json; charset=utf-8`。
@@ -226,3 +233,11 @@ curl -X POST http://localhost:8080/v1/workflows \
 ## 5. 与 NeoTask 的接口
 
 NeoFlow ↔ NeoTask 的消息类型与字段以契约规范 **HEPX-SC-INT-002** 为准（由权威契约源仓库维护）。传输适配器不在 `api` 包内实现。
+
+## 注意事项与建议
+
+- 创建、查询与发布端点依赖 `NEOFLOW_DB_DSN`，未配置时返回 `503`（`storage_unavailable`）；校验端点不依赖存储，仍可调用。
+- 租户身份由上游网关注入 `X-NeoFlow-Tenant-ID`，部署时必须剥离客户端自带的同名头，且不要将 NeoFlow 直接暴露给不可信客户端。
+- 发布请求体的 `workflow_id` 必须与路径一致，否则返回 `400 workflow_id_mismatch`；同一工作流同时至多一个活动运行，状态不允许的操作返回 `409 invalid_state`。
+- 指标是进程内累计值，重启归零；多副本部署由 Prometheus 按实例聚合，不要用单实例值推导全局总量。
+- 当前启动运行不接受业务输入，派发到执行面的 `task_input` 为空；节点输入/输出与运行事件时间线属于 v0.4 范围。

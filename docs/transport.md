@@ -10,6 +10,12 @@ description: NeoFlow Transport 端口、Redis Streams 布局、消费语义、�
 **契约基线**：HelpenX Shared Contracts 0.3.0  
 **执行接口**：HEPX-SC-INT-002
 
+## 使用场景
+
+- 理解 Redis Streams 的物理键布局与各 Topic 的方向/用途。
+- 理解消费语义（at-least-once、Inbox 去重、Pending 回收与死信）。
+- 规划新增 MQ、RPC 或 HTTP 适配器时的扩展步骤。
+
 ## 1. 边界
 
 传输层只负责把已编码的消息送达对端，不解释业务状态。
@@ -141,3 +147,11 @@ sequenceDiagram
 - **Worker/Task 版本**：心跳和结果尚无 worker_version/task_type_version；v0.4。
 - **Outbox Dispatcher**：当前单控制面轮询投递；多实例抢占需增加行级锁定或所有权租约。
 - **Redis 缓存层**：心跳/能力快照目前以进程内 TTL 缓存为主，尚未接入 Redis 缓存。
+
+## 注意事项与建议
+
+- 传输层只负责送达已编码消息，不解释业务状态；PostgreSQL 始终是控制状态权威，Redis 只承载消息。
+- 投递语义为 at-least-once 且不保证顺序，业务处理必须幂等。
+- 启用 Redis 传输必须同时配置 `NEOFLOW_DB_DSN`；Redis 不可用时进程不退出，消费循环退避重连。
+- 多副本部署时消费者名称必须唯一。
+- 业务字段全部在 `Payload` 且必须通过 Schema 校验；扩展传输时不得在应用服务中判断适配器类型。

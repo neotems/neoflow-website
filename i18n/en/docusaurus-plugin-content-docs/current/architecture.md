@@ -9,6 +9,13 @@ description: NeoFlow control-plane layering, dependency rules, control-plane and
 **Contract baseline**: HelpenX Shared Contracts 0.3.0  
 **Execution interface**: HEPX-SC-INT-002
 
+## Use Cases
+
+- Clarify the control-plane / execution-plane boundary: NeoFlow owns lifecycle, DAG progression, scheduling, authorization, reconciliation, and recovery, while agent execution and the sandbox runtime belong to NeoTask.
+- Review code against the layering and dependency rules, ensuring `domain` does not depend on the database, HTTP, messaging SDKs, or configuration.
+- Locate the implementation of key patterns: Ports & Adapters, transactional Outbox, optimistic concurrency, state-machine gatekeeping, Inbox deduplication, and so on.
+- Plan extensions: replacing the state store, adding a transport adapter, adding an entity, adding a scheduled task, or evolving toward multi-instance deployment.
+
 ## 1. Scope and Boundaries
 
 NeoFlow is HelpenX's distributed workflow control plane.
@@ -164,3 +171,11 @@ Subsequent versions follow the internal implementation plan:
 | Multi-instance deployment | Add ownership/election to scheduling and background tasks; Outbox delivery contends via row locks |
 
 The prerequisite for a new package is an existing real responsibility and tests; do not pre-create empty packages for directory completeness.
+
+## Notes and Recommendations
+
+- Contract loading failures and invalid configuration are fatal startup errors; an unavailable database or Redis only affects `/readyz` and does not block process startup.
+- Enabling the Redis transport requires a database, because registration state and Inbox deduplication are authoritative in PostgreSQL.
+- Authoritative state lives in PostgreSQL; the in-memory adapter is only a test double and is not part of production assembly.
+- `cmd/neoflow` and `internal/app` are the only assembly point; do not scatter wiring logic across the domain or API layers.
+- Business code must not call `time.Now` directly—use the injected clock; a new package should already have a real responsibility and tests.

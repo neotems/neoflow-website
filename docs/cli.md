@@ -21,6 +21,13 @@ neoflow <command> [flags]
 
 未指定命令时等价于 `serve`。未知命令返回非零退出码并列出支持的命令。
 
+## 使用场景
+
+- 用 `serve` 启动完整控制面（HTTP API、探针、后台循环与消息消费）。
+- 用 `migrate` 在发布前显式执行数据库迁移。
+- 用 `validate` 在 CI 中对工作流定义做无副作用门禁。
+- 用 `outbox list` / `outbox replay` 排查与重放死信消息。
+
 ## 1. serve
 
 ```bash
@@ -100,5 +107,12 @@ neoflow outbox replay --all --limit 100
 | 非零 | 参数错误、配置错误、数据库/迁移失败、定义非法或运行时启动失败 |
 
 `validate` 的定义非法属于预期结果，但仍以非零码退出，便于流水线阻断。
+
+## 注意事项与建议
+
+- 无 `NEOFLOW_DB_DSN` 时 `serve` 只提供只读探针；配置了 Redis 但缺少 DSN 会直接启动失败。
+- 启动不会自动迁移，生产发布必须先执行向后兼容迁移，再滚动应用。
+- `validate` 对非法定义以非零码退出，便于流水线阻断；它不写数据库、不创建 Workflow。
+- `outbox replay` 的 `--ids` 与 `--all` 互斥；重放只影响未发布且仍处于死信状态的消息，重复执行返回 `0`。
 
 相关：[快速开始](quickstart.md)、[配置参考](configuration.md)、[运维手册](operations.md)。

@@ -9,6 +9,12 @@ description: State transitions, rejection conditions, and modeling steps for Wor
 
 All lifecycle state changes in NeoFlow must be validated by the state machine. Updating database fields directly to bypass the state machine is prohibited.
 
+## Use Cases
+
+- Understand the state transitions and terminal states of Workflow, Run, NodeExecution, and Assignment.
+- Model states and transition tables for a new entity following the "adding a state machine" steps.
+- Understand how a legal transition is persisted in coordination with revision-based optimistic locking and outbox events.
+
 ## 1. Generic state machine
 
 `internal/domain/statemachine` provides a generic implementation:
@@ -145,3 +151,11 @@ The following transition tables land in their corresponding Phase, with semantic
 3. Write at least one legal transition test and one illegal transition test for each state.
 4. If the state is a cross-service shared enum, check the contract repository first; do not add values unilaterally.
 5. Repository updates must carry a revision; unconditional overwrites are prohibited.
+
+## Notes and Recommendations
+
+- Bypassing the state machine by updating database fields directly is prohibited.
+- Self-transitions are prohibited; scenarios that need to record duplicate operations are handled as idempotent by the upper layer without state changes.
+- Terminal states cannot transition again; the `PAUSING` / `CANCELLING` intermediate states must not jump to any state other than a terminal state.
+- Repository updates must carry a revision; unconditional overwrites are prohibited.
+- For cross-service shared enums, check the contract repository first and do not add values unilaterally.

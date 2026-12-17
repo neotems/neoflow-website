@@ -7,6 +7,12 @@ description: Execution trust levels, sandbox policy fields, Worker capability de
 
 NeoFlow treats "untrusted content" as a first-class constraint: nodes declared `UNTRUSTED` must carry a sandbox policy, and scheduling only lands on Workers whose capabilities cover that policy; execution results must provide a matching proof, otherwise fail-closed.
 
+## Use Cases
+
+- Declare `UNTRUSTED` and carry a sandbox policy for nodes that process external files, model-generated code, or external tool output.
+- Declare supported isolation, network, file system, credential, and resource limits via `sandbox_support` on Worker registration.
+- Ensure, through scheduling admission and execution proof validation, that untrusted content only lands on Workers whose capabilities cover the policy.
+
 ## 1. Trust levels
 
 | Value | Meaning | Policy requirement |

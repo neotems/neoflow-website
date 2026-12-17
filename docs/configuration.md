@@ -7,6 +7,12 @@ description: NeoFlow YAML 配置结构、环境变量、优先级、Redis Stream
 
 配置优先级：**默认值 < YAML 文件（`NEOFLOW_CONFIG`） < 环境变量**。YAML 使用严格字段校验，未知字段会阻止启动。环境变量未设置时保留文件或默认值。
 
+## 使用场景
+
+- 配置服务监听、日志、数据库 DSN、契约目录与 Redis Streams 参数。
+- 选择运行组合：仅探针/契约检查、本地完整控制面、无 Redis 的 API 模式。
+- 通过环境变量覆盖 YAML 与默认值，并注入敏感的数据库 DSN。
+
 ## 1. YAML 结构
 
 ```yaml
@@ -110,6 +116,13 @@ transport:
 
 - 修改环境变量或 YAML 后必须重启进程，当前不支持热加载。
 - 契约目录在启动时一次性加载；更新契约需要重启。
+- 生产变更前先在预发确认 `/version` 的 `contract_schemas` 与预期一致。
+
+## 注意事项与建议
+
+- 优先级为默认值 < YAML（`NEOFLOW_CONFIG`）< 环境变量；YAML 严格校验，未知字段会阻止启动。
+- 任一校验约束失败都会阻止启动，不做降级；配置了 Redis 但缺少 DSN 会启动失败。
+- 修改环境变量或 YAML 后必须重启进程，不支持热加载；契约目录在启动时一次性加载。
 - 生产变更前先在预发确认 `/version` 的 `contract_schemas` 与预期一致。
 
 相关：[部署](deployment.md)、[运维手册](operations.md)、[快速开始](quickstart.md)。

@@ -8,6 +8,12 @@ description: NeoFlow builds, container images, Compose, environment variables, g
 **Version**: v1.0
 **Status**: Buildable and runnable in containers; Compose runs database migrations automatically; production backup is not yet implemented.
 
+## Use Cases
+
+- Build a single static binary from source, or build and pull multi-arch container images.
+- Use Docker Compose to start PostgreSQL, Redis, the migration service, and the control plane in one step.
+- Understand the release process (release-please, GoReleaser, image publishing) and the tag scheme.
+
 ## 1. Build
 
 ```bash
@@ -171,3 +177,11 @@ The container orchestrator must guarantee a termination grace period longer than
 | NeoTask adaptation incomplete | NeoTask 1.x has no assignment/lease adapter; the current loop is verified by a contract-compatible Worker, not real cross-plane acceptance | v0.2.1 Phase 25 |
 | Cross-plane contract gaps | checkpoint, recovery, control fencing, artifact references, and error codes are not closed-loop | Contracts 0.3.0 + Phase 25 |
 | Image depends on external contracts | Compose must mount the public contract repository `helpenx-community-contracts` | Bundle contracts later |
+
+## Notes and Recommendations
+
+- The contract repository must be cloned into the sibling directory `../helpenx-community-contracts`; a contract load failure at startup is fatal and the process exits.
+- The image does not bundle contract files and they must be mounted at runtime; the image has no shell, so troubleshoot via logs and probes and do not `docker exec` into the container.
+- Inject sensitive values (DSN) via environment variables and never bake secrets into the image; explicitly set `NEOFLOW_ENV=production` and `NEOFLOW_LOG_LEVEL=info`.
+- The container termination grace period must be longer than `NEOFLOW_SHUTDOWN_TIMEOUT`.
+- There is currently no authentication/authorization and no production backup; deployments rely on gateway-injected tenant headers and are intended for internal networks/development.

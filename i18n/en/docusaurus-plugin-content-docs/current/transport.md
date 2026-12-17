@@ -10,6 +10,12 @@ description: NeoFlow Transport port, Redis Streams layout, consumption semantics
 **Contract baseline**: HelpenX Shared Contracts 0.3.0
 **Execution interface**: HEPX-SC-INT-002
 
+## Use Cases
+
+- Understand the physical Redis Streams key layout and the direction/purpose of each topic.
+- Understand consumption semantics (at-least-once, Inbox deduplication, Pending reclamation, and dead letters).
+- Plan the extension steps when adding an MQ, RPC, or HTTP adapter.
+
 ## 1. Boundaries
 
 The transport layer only delivers encoded messages to the peer; it does not interpret business state.
@@ -141,3 +147,11 @@ Enabling the Redis transport requires `NEOFLOW_DB_DSN` as well, because instance
 - **Worker/Task versions**: heartbeats and results do not yet carry worker_version/task_type_version; v0.4.
 - **Outbox Dispatcher**: currently a single control plane polls and dispatches; multi-instance preemption requires row-level locking or an ownership lease.
 - **Redis cache layer**: heartbeat/capability snapshots are currently in-process TTL caches; Redis caching is not yet integrated.
+
+## Notes and Recommendations
+
+- The transport layer only delivers encoded messages and does not interpret business state; PostgreSQL is always the authority for control state, and Redis only carries messages.
+- Delivery semantics are at-least-once with no ordering guarantee; business processing must be idempotent.
+- Enabling the Redis transport requires `NEOFLOW_DB_DSN` as well; when Redis is unavailable the process does not exit and the consumption loop reconnects with backoff.
+- The consumer name must be unique in multi-replica deployments.
+- All business fields live in `Payload` and must pass Schema validation; when adding a transport, never branch on adapter type inside application services.

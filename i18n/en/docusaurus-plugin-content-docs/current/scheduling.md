@@ -7,6 +7,12 @@ description: NeoFlow READY queue, priority, Worker capability/capacity/sandbox m
 
 The scheduler does one thing: match `READY` nodes to Workers that satisfy the constraints and, within the same transaction, create an execution assignment and an Outbox message. It does not advance the DAG, execute tasks, or modify business results.
 
+## Use Cases
+
+- Understand READY queue priority ordering and dispatch order.
+- Understand the hard matching conditions (run state, valid registration, capability, sandbox, capacity) and the selection strategy.
+- Troubleshoot common "node not dispatched" causes.
+
 ## 1. Default Parameters
 
 | Parameter | Default | Purpose |
@@ -98,5 +104,14 @@ A retry creates a new Assignment, Lease, and higher FencingToken; results from t
   3. Sandbox capability does not cover the policy.
   4. Capacity is full (database assignments or heartbeat load).
   5. The node is still within its backoff window.
+
+## Notes and Recommendations
+
+- Scheduling parameters are currently code defaults and not yet exposed as environment variables; changing them requires adjusting scheduler options and rebuilding.
+- With no candidate Worker, the node stays `READY` and is retried next round; it is never marked as failed.
+- Capacity uses the greater of the database active-assignment count and the heartbeat-reported load to avoid oversubscription.
+- A dispatch completes within a single transaction; if any step fails the whole transaction rolls back and no half-state occurs.
+- An accept timeout is not a task failure; a run terminates only when attempts are exhausted or execution fails.
+- Node priority is frozen into the run snapshot at start time; later definition changes do not affect an already-started run.
 
 Related: [Workflow Definition](workflow-definition.md), [Execution Assignment](execution-authorization.md), [Operations Manual](operations.md).

@@ -7,6 +7,12 @@ description: 'Start the NeoFlow control plane from scratch: environment variable
 
 Goal of this page: start NeoFlow locally, validate a definition, create a run, and confirm that probes and metrics are healthy. The examples assume PostgreSQL and Redis provided by Docker Compose.
 
+## Use Cases
+
+- Start dependencies, run migrations, and bring up the control plane locally from scratch.
+- Validate a workflow definition and complete a create/start run API smoke test.
+- Troubleshoot first-startup and readiness issues using the common failure table.
+
 ## 1. Prerequisites
 
 | Dependency | Version/Notes |
@@ -152,5 +158,12 @@ Replay resets the attempt count and makes the message immediately due; repeated 
 | Creating a definition returns 422 | Invalid YAML, edges referencing unknown nodes, illegal definition version | Run `validate` first and inspect `code` |
 | Starting a run returns 409 | An active run already exists, or the state does not allow it | Query the current run, cancel if necessary, then retry |
 | Node stays `READY` | No matching Worker, capacity full, heartbeat expired, or sandbox capabilities unmet | Check Worker registration, heartbeats, and advertised capabilities |
+
+## Notes and Recommendations
+
+- Startup does not migrate automatically; you must run `migrate` first.
+- Configuring Redis without a DSN fails startup with `redis transport requires a database dsn`.
+- When no Worker is registered, the scheduler not dispatching is expected behavior; `execution.assign` is only produced after a contract-compatible Worker registers.
+- On a `422` when creating a definition, run `validate` and inspect the stable `code`; a `409` on starting a run means an active run already exists or the state does not allow it.
 
 For more runtime failures and background loops, see the [Operations Guide](operations.md).

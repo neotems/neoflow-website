@@ -7,6 +7,12 @@ description: NeoFlow YAML definition structure, node fields, DAG rules, version 
 
 NeoFlow uses a `neoflow.io/v1alpha1` YAML document as its single orchestration entry point. After strict parsing and semantic validation, a definition is converted into an immutable DAG; invalid documents are rejected at the entry point, so ambiguity is never deferred to runtime.
 
+## Use Cases
+
+- Author a strictly validated `neoflow.io/v1alpha1` YAML definition as the single orchestration entry point.
+- Manage definition version publishing and immutability without affecting already-started runs.
+- Use the stable error codes to locate the cause of a definition validation failure.
+
 ## 1. Document Structure
 
 ```yaml
@@ -166,3 +172,12 @@ The following capabilities are not silently ignored; they are either explicitly 
 - Run-level parameters and template expressions.
 
 For definition capability boundaries and version mapping, see [Roadmap](roadmap.md); field-level contracts defer to Shared Contracts.
+
+## Notes and Recommendations
+
+- YAML uses strict field validation and unknown fields are reported immediately, so typos are never silently ignored.
+- An `UNTRUSTED` node must declare `sandboxPolicy` at the same time, otherwise it is rejected during definition validation (`sandbox_policy_invalid`).
+- When publishing a new version, `metadata.version` must be higher than the current version and `metadata.name` must match the existing Workflow; a Workflow has at most one active run at a time.
+- `condition` on edges and non-`ALL` `join` are unsupported in v0.1 and return stable error codes (`field_unsupported` / `join_policy_unsupported`).
+- Definition versions are append-only and never modified; starting a run freezes the version number and DAG snapshot.
+- Exceeding the definition document size or request body limit returns `413`.

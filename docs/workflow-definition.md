@@ -7,6 +7,12 @@ description: NeoFlow YAML 定义结构、节点字段、DAG 规则、版本冻�
 
 NeoFlow 以 `neoflow.io/v1alpha1` 的 YAML 文档作为唯一编排入口。定义通过严格解析与语义校验后转换为不可变 DAG；非法文档在入口即被拒绝，不把歧义留到运行期。
 
+## 使用场景
+
+- 编写并通过严格校验的 `neoflow.io/v1alpha1` YAML 定义作为唯一编排入口。
+- 管理定义版本发布与不可变性，避免影响已启动运行。
+- 对照稳定错误码定位定义校验失败的原因。
+
 ## 1. 文档结构
 
 ```yaml
@@ -166,3 +172,12 @@ spec:
 - 运行级参数与模板表达式。
 
 定义能力边界与版本映射见[路线图](roadmap.md)；字段级契约以 Shared Contracts 为准。
+
+## 注意事项与建议
+
+- YAML 使用严格字段校验，未知字段直接报错，避免拼写错误被静默忽略。
+- `UNTRUSTED` 节点必须同时声明 `sandboxPolicy`，否则在定义校验阶段被拒绝（`sandbox_policy_invalid`）。
+- 发布新版本时 `metadata.version` 必须高于当前版本且 `metadata.name` 与现有 Workflow 一致；同一 Workflow 同时至多一个活动运行。
+- 边上的 `condition` 与 `join` 非 `ALL` 在 v0.1 不支持，声明即返回稳定错误码（`field_unsupported` / `join_policy_unsupported`）。
+- 定义版本只追加、不修改；运行启动时冻结版本号与 DAG 快照。
+- 定义文档大小与请求体超限会返回 `413`。

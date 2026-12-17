@@ -7,6 +7,12 @@ description: Assignment、Lease、FencingToken 的状态、续租、过期、撤
 
 NeoFlow 使用 `Assignment + Lease + FencingToken` 表达“谁在什么时间窗口内、以哪个执行代际有权运行某节点”。三者必须在同一事务内创建，任何旧代际授权都不再有效。
 
+## 使用场景
+
+- 理解"谁在什么时间窗口内、以哪个执行代际有权运行某节点"的授权模型。
+- 处理 Worker 的接受/拒绝、租约续租、过期与撤销流程。
+- 排查结果被拒绝、续租被拒绝、节点反复重排与暂停不生效等问题。
+
 ## 1. 三个对象
 
 | 对象 | 作用 | 关键字段 |
@@ -102,5 +108,13 @@ Worker 收到 `execution.assign` 后必须：
 | 续租被拒绝 | Lease 已过期、Worker 不匹配、请求窗口超过上限 |
 | 节点反复重排 | Worker 拒绝/失联、Lease 过短、执行超时配置过紧 |
 | 暂停一直不生效 | Worker 未返回 ACK/结果，或 `apply_deadline_at` 已过 |
+
+## 注意事项与建议
+
+- Assignment、Lease、FencingToken 必须在同一事务内创建，任何旧代际授权都不再有效；Worker 必须按 `execution_id + fencing_token` 去重与校验。
+- 接受授权后建议在租约有效期 2/3 处发起续租；重复接受同一授权应返回相同结论，不创建新的本地执行。
+- 批准后的租约到期不会超过 `now + 5m`；相同 `renewal_id` 重复请求不重复递增 `renew_count`。
+- 过期或撤销不是"尽力而为"：结果校验会拒绝旧 `execution_id` 或旧 `fencing_token` 的提交。
+- 控制指令被拒绝、失败或超过 `apply_deadline_at` 未生效时，控制面 fail-closed 终止运行。
 
 相关：[调度与派发](scheduling.md)、[状态机](state-machine.md)、[恢复与对账](recovery.md)。
