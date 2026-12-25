@@ -107,7 +107,7 @@ On an illegal transition or a concurrent conflict, no aggregate field is modifie
 | `PAUSED` | `RUNNING`, `CANCELLING` |
 | `CANCELLING` | `CANCELLED`, `FAILED` |
 
-Terminal states: `CANCELLED`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`. Pause and resume are not yet exposed over HTTP.
+Terminal states: `CANCELLED`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`. Pause and resume are exposed through `POST /v1/workflows/{workflow_id}/runs/{run_id}/pause|resume`; a PAUSE enters `PAUSED` only after execution-plane confirmation.
 
 ## 5. NodeExecution state machine (implemented)
 
@@ -129,7 +129,7 @@ Assignment:
 | `PENDING` | `EXPIRED`, `REVOKED` | Accept timeout scan, control-plane revocation |
 | `ACCEPTED` | `COMPLETED`, `REVOKED` | Execution ends, revocation |
 
-Lease stays in sync with Assignment: `ACTIVE → EXPIRED` (completion or accept timeout), `ACTIVE → REVOKED` (revocation). Lease renewal is not yet implemented.
+Lease stays in sync with Assignment: `ACTIVE → EXPIRED` (completion or accept timeout), `ACTIVE → REVOKED` (revocation). An active Lease can be renewed within its window through `execution.lease.renewal`, with idempotent `renewal_id`.
 
 ## 7. Planned state machines
 

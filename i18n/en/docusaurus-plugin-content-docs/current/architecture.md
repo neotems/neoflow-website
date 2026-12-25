@@ -5,8 +5,8 @@ description: NeoFlow control-plane layering, dependency rules, control-plane and
 
 # NeoFlow Architecture
 
-**Version**: v1.0  
-**Contract baseline**: HelpenX Shared Contracts 0.3.0  
+**Version**: v1.1  
+**Contract baseline**: HelpenX Shared Contracts 0.4.0  
 **Execution interface**: HEPX-SC-INT-002
 
 ## Use Cases
@@ -22,7 +22,7 @@ NeoFlow is HelpenX's distributed workflow control plane.
 
 - **Responsible for**: workflow lifecycle, DAG progression, global scheduling, execution authorization, state reconciliation, failure recovery, and coordination of manual intervention.
 - **Not responsible for**: Agent code execution, sandbox runtime, local Worker management, and large-file transport. These belong to the NeoTask execution plane; NeoFlow only passes through trust levels and sandbox policies, performs scheduling admission, rejects degradation, and audits execution proofs.
-- **Communication**: it interacts with NeoTask only through messages defined by Shared Contracts; by default, Redis Streams carries task/event transport and caching, and the transport layer is replaceable through ports.
+- **Communication**: it interacts with NeoTask only through messages defined by Shared Contracts; the current end-to-end path uses Redis Streams for task/event transport and caching, and the transport layer is replaceable through ports. NeoTask 2.0 also provides HTTPS Webhook adapters for a compatible receiver; NeoFlow currently has no Webhook ingress endpoint.
 
 Single control authority: at any moment, a given Node Execution has exactly one recognized Assignment + Lease + FencingToken combination.
 
@@ -140,25 +140,26 @@ Contract loading failures and invalid configuration are fatal startup errors; an
 Implemented and tested:
 
 - Configuration, logging, lifecycle, HTTP probes, contract validation, and the PostgreSQL connection pool.
-- Workflow and Worker instance aggregates, state machines, application services, ports, and in-memory and PostgreSQL adapters.
-- PostgreSQL transactional Store, embedded migration runner, and Workflow/Definition/Node/Assignment/Worker/Outbox/Inbox repositories.
-- Workflow Definition HTTP API, DAG kernel, run start/query/cancel, and run views.
-- NeoTask registration, heartbeat, Inbox deduplication, Redis Streams Transport, and the Outbox deliverer.
-- Scheduler, Assignment, basic Lease/FencingToken, and Execution acknowledgement/result handling.
-- Sandbox policy passthrough, scheduling admission, execution proof validation, and audit logs.
+- Workflow, Run, Node Execution, Assignment, Lease, Recovery, and Worker instance aggregates, state machines, application services, ports, and in-memory and PostgreSQL adapters.
+- PostgreSQL transactional Store, embedded migration runner, and Workflow/Definition/Node/Execution/Assignment/Lease/Control/Checkpoint/Recovery/Worker/Outbox/Inbox repositories.
+- Workflow Definition API, DAG kernel, run start/query/pause/resume/cancel, progress, and run views.
+- NeoTask registration, heartbeat, Inbox deduplication, Redis Streams Transport, Outbox deliverer, and dead-letter replay.
+- Scheduler, Assignment, Lease/FencingToken, control channel, execution timeout, Lease renewal and expiry reclamation.
+- Checkpoint lifecycle, Recovery records and ReplaySafety decisions, manual recovery `REQUEUE`/`ABORT` closure, heartbeat and execution state inventory reconciliation.
+- Sandbox policy passthrough, scheduling admission, execution proof validation, and audit logs; the sandbox execution runtime is provided by a companion component or later version, and `sandbox_policy` currently fails closed.
 
-v0.2 features completed:
+v0.3.0 release-candidate scope completed:
 
-- Node priority, timeout, and basic retry.
-- Capacity matching and re-matching on Assignment acceptance timeout.
-- Execution progress reporting.
-- Pending: dual-instance loop and PostgreSQL/Redis failure drills.
+- Node priority, timeout, basic retry, capacity matching, and re-matching on Assignment acceptance timeout.
+- Cancel/pause/resume control closure, no timeout accounting while paused, and fail-closed control failure.
+- Outbox retry/backoff/dead letters and delivery metrics, instance heartbeat expiry marking, and health-state hysteresis.
+- Real cross-plane acceptance: NeoTask 2.0 `neotask[flow]` five integration cases, six-node two-process DAG cross-repo CI, and six-scenario cross-plane fault matrix passed.
 
-Subsequent versions follow the internal implementation plan:
+Subsequent versions follow the roadmap:
 
-- Automatic recovery re-queue, heartbeat timeout reconciliation, and manual intervention; lease renewal, checkpoint reporting/acknowledgement with recovery context, Recovery records/safety decisions, execution timeout finalization, control failure convergence, and instance heartbeat expiry marking are delivered.
-- Outbox retry/backoff/dead letters, health status hysteresis.
-- Metrics, tracing, multi-tenant quotas, authentication, and HA.
+- v0.4: run input/output, result persistence, run event history, persistent timers, Incident/DLQ replay, and Worker/task version compatibility.
+- v0.5 ~ v0.9: complex DAG, human intervention, tracing, multi-tenant quotas, authentication, and HA.
+- The sandbox execution runtime advances as a companion component or a later version.
 
 ## 7. Extension Points
 

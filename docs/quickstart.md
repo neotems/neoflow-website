@@ -21,7 +21,7 @@ description: 从零启动 NeoFlow 控制面：环境变量、Compose/本地运�
 | Docker | 可运行 Docker Compose；仅用本地数据库时可跳过 |
 | PostgreSQL | 15+，需要迁移表结构 |
 | Redis | 7+，启用 Streams |
-| Shared Contracts | 默认读取 `../helpenx-community-contracts/schemas`，也可用 `NEOFLOW_CONTRACTS_DIR` 指定 |
+| Shared Contracts | `v0.4.0`；默认读取 `../helpenx-community-contracts/schemas`，也可用 `NEOFLOW_CONTRACTS_DIR` 指定 |
 
 ## 2. 启动依赖
 
@@ -136,7 +136,7 @@ curl -s -X POST http://localhost:8080/v1/workflows/<workflow_id>/runs \
   -H 'X-NeoFlow-Tenant-ID: tenant-1'
 ```
 
-运行视图中的入口节点初始为 `READY`。没有已注册 Worker 时调度器不会派发，这是预期行为；注册契约兼容 Worker 后才会产生 `execution.assign`。运行生命周期与状态字段见 [HTTP 接口](api.md)。
+运行视图中的入口节点初始为 `READY`。没有已注册 Worker 时调度器不会派发，这是预期行为；注册 NeoTask 2.0 `neotask[flow]` 或兼容契约的 Worker 后才会产生 `execution.assign`。运行生命周期与状态字段见 [HTTP 接口](api.md)。
 
 ## 8. 可选：Outbox 死信
 
@@ -163,7 +163,7 @@ go run ./cmd/neoflow outbox replay --ids <id-1>,<id-2>
 
 - 启动不会自动迁移，必须先执行 `migrate`。
 - 配置了 Redis 但缺少 DSN 会启动失败，报 `redis transport requires a database dsn`。
-- 没有已注册 Worker 时调度器不派发是预期行为，注册契约兼容 Worker 后才会产生 `execution.assign`。
+- 没有已注册 Worker 时调度器不派发是预期行为，注册 NeoTask 2.0 `neotask[flow]` 或兼容契约的 Worker 后才会产生 `execution.assign`。
 - 创建定义返回 `422` 时先运行 `validate` 并查看稳定 `code`；启动运行返回 `409` 表示已有活动运行或状态不允许。
 
 更多运行时故障与后台循环见[运维手册](operations.md)。

@@ -5,9 +5,9 @@ description: NeoFlow Transport port, Redis Streams layout, consumption semantics
 
 # Transport Layer
 
-**Version**: v1.1
-**Status**: The Redis Streams adapter is implemented on the NeoFlow side; NeoTask 1.x has no NeoFlow consumer/reporter yet, and the current cross-plane loop is verified by a contract-compatible Worker stand-in. Real NeoTask integration is planned for v0.2.1 Phase 25.
-**Contract baseline**: HelpenX Shared Contracts 0.3.0
+**Version**: v1.2
+**Status**: The Redis Streams adapter is implemented on the NeoFlow side; NeoTask 2.0 `neotask[flow]` provides four ports plus Redis Streams / HTTPS Webhook adapters, and has passed five real integration cases, a six-node two-process DAG cross-repo CI run, and a six-scenario cross-plane fault matrix. The current end-to-end path uses Redis Streams; HTTPS Webhook adapters require a compatible receiver, and NeoFlow currently has no Webhook ingress endpoint.
+**Contract baseline**: HelpenX Shared Contracts 0.4.0
 **Execution interface**: HEPX-SC-INT-002
 
 ## Use Cases
@@ -88,11 +88,11 @@ Delivery semantics are **at-least-once** with no ordering guarantee. Business pr
 
 ## 5. Registration and Heartbeat Flow
 
-Registration and heartbeats are sent by the execution-plane adapter; the Redis hash format of the native NodeManager in NeoTask 1.x is incompatible with this protocol and must be converted through the v0.2.1 bridge.
+Registration and heartbeats are sent by the execution-plane adapter; NeoTask 2.0 `neotask[flow]` connects through the Redis Streams adapter. NeoTask 1.x does not connect to the control plane (its local `task.*` wire protocol is not equivalent to Shared Contracts).
 
 ```mermaid
 sequenceDiagram
-    participant NT as NeoTask bridge
+    participant NT as NeoTask 2.0 neotask[flow]
     participant R as Redis Streams
     participant NF as NeoFlow
     NT->>R: XADD in:runtime.register
@@ -135,14 +135,15 @@ Enabling the Redis transport requires `NEOFLOW_DB_DSN` as well, because instance
 
 ## 8. Cross-Plane Integration and Current Gaps
 
-- **NeoTask integration incomplete**: NeoTask 1.x only has a local TaskPool/EventBus and no NeoFlow consumer/reporter; its `task.*` wire protocol is not equivalent to Shared Contracts. v0.2.1 needs a TaskConsumer/EventReporter or a standalone bridge, plus assignment/task/event mapping.
+- **NeoTask integration complete**: NeoTask 2.0 provides four ports (task inbound, event outbound, instance registry, execution coordination) through the optional `neotask[flow]` subpackage and connects to Shared Contracts through Redis Streams and HTTPS Webhook adapters; NeoTask 1.x remains an independent task queue and does not connect to the control plane.
+- **HTTPS Webhook**: NeoTask 2.0 provides `WebhookEventSink` / `WebhookInstanceRegistry` outbound adapters (TLS verification, SSRF protection, credentials kept out of payloads); NeoFlow currently has no Webhook ingress endpoint, end-to-end deployments use Redis Streams, and Webhook use requires a custom compatible receiver.
 - **Capability Advertisement as a separate message**: the contract message catalog has no corresponding message type yet, so it is not implemented.
-- **Lease renewal**: `in:execution.lease.renewal` validates the lease, assignment, FencingToken, and Worker; after approval it extends the Lease by the maximum renewal window, `renewal_id` is idempotent, and the response `execution.lease.renew` is a targeted receipt. The contract request message type is currently Unreleased; NeoFlow and the local Community view are already in sync.
+- **Lease renewal**: `in:execution.lease.renewal` validates the lease, assignment, FencingToken, and Worker; after approval it extends the Lease by the maximum renewal window, `renewal_id` is idempotent, and the response `execution.lease.renew` is a targeted receipt. The contract request message type was released with Shared Contracts 0.4.0.
 - **Cancel/pause/resume control channel**: CANCEL/PAUSE/RESUME commands carry `apply_deadline_at`; ACKs/results are written to control_requests. If PAUSE/RESUME is rejected, fails, or exceeds the effective deadline, the control plane terminates the run fail-closed so it does not linger in an inconsistent PAUSING/RUNNING state; after the PAUSE result completes, the run enters PAUSED.
-- **Checkpoint report/acknowledgement**: `in:execution.checkpoint` consumes checkpoint references and validates authorization generation, lease, run generation, and monotonic sequence; acknowledgements are sent as targeted receipts through Outbox, and repeated reports return the same conclusion. Stable rejection codes: `EXECUTION_MISMATCH`, `FENCING_TOKEN_MISMATCH`, `ASSIGNMENT_NOT_ACTIVE`, `LEASE_EXPIRED`, `EXECUTION_NOT_RUNNING`, `CHECKPOINT_CONFLICT`, `CHECKPOINT_STALE`. The `task.recovery_context` of redispatch carries the latest checkpoint reference.
-- **Recovery request/decision**: `in:execution.recovery` records recovery requests, ReplaySafety, and audit records; terminal executions return `ABORT`; when the Agent declares `SAFE`, attempts are not exhausted, and a Worker is available, the old authorization is revoked, the node returns to READY, a new Assignment/FencingToken is created, and `REQUEUE` with the new generation is returned; otherwise it transitions safely to `MANUAL`, and the decision is dispatched as a targeted message through Outbox. Recovery context loading is still pending.
+- **Checkpoint report/acknowledgement**: `in:execution.checkpoint` consumes checkpoint references and validates authorization generation, lease, run generation, and monotonic sequence while managing the ACTIVE/SUPERSEDED/EXPIRED lifecycle; acknowledgements are sent as targeted receipts through Outbox, and repeated reports return the same conclusion. Stable rejection codes: `EXECUTION_MISMATCH`, `FENCING_TOKEN_MISMATCH`, `ASSIGNMENT_NOT_ACTIVE`, `LEASE_EXPIRED`, `EXECUTION_NOT_RUNNING`, `CHECKPOINT_CONFLICT`, `CHECKPOINT_STALE`. The `task.recovery_context` of redispatch carries the latest ACTIVE checkpoint reference.
+- **Recovery request/decision**: `in:execution.recovery` records recovery requests, ReplaySafety, and audit records; terminal executions return `ABORT`; when the Agent declares `SAFE`, attempts are not exhausted, and a Worker is available, the old authorization is revoked, the node returns to READY, a new Assignment/FencingToken is created, and `REQUEUE` with the new generation is returned; otherwise it transitions safely to `MANUAL`, and the decision is dispatched as a targeted message through Outbox. Open `MANUAL` records can be resolved manually with `REQUEUE` or `ABORT` through the recovery query and resolution API.
 - **Heartbeat expiry reconciliation**: after a Worker heartbeat expires, the Worker is marked `UNAVAILABLE` and a `WORKER_UNREACHABLE` recovery decision is initiated for each accepted authorization; when SAFE and a Worker is available, it is requeued automatically, otherwise it goes to manual handling. The request identity is derived from the authorization, and repeated reconciliation reuses the existing record.
-- **Execution inventory reconciliation**: consumes `in:runtime.inventory` and compares the Worker's local in-flight/unacknowledged terminal executions against active authorizations. Authorizations missing from the inventory are requeued or escalated to manual handling according to ReplaySafety; terminal or generation conflicts only escalate to manual handling and are never replayed automatically.
+- **Execution inventory reconciliation**: consumes `in:runtime.inventory` and compares the Worker's local in-flight/unacknowledged terminal executions against active authorizations. Authorizations missing from the inventory are requeued or escalated to manual handling according to ReplaySafety; terminal, generation, or checkpoint conflicts only escalate to manual handling and are never replayed automatically. NeoTask 2.0 reports inventory and passed real integration.
 - **Instance health**: after heartbeat expiry the instance is marked `UNAVAILABLE` and receives no new dispatches; it recovers after re-registration and a new heartbeat. Cleanup of active authorizations is still handled by the Lease expiry scan.
 - **Worker/Task versions**: heartbeats and results do not yet carry worker_version/task_type_version; v0.4.
 - **Outbox Dispatcher**: currently a single control plane polls and dispatches; multi-instance preemption requires row-level locking or an ownership lease.

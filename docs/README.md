@@ -18,7 +18,7 @@ NeoFlow 是 HelpenX 的分布式工作流控制面，用 Go 实现。它负责 W
 - 如何本地启动、验证、部署和排查 NeoFlow？
 
 :::info 当前状态
-控制面能力已推进到 v0.3：定义管理、调度、租约、超时、控制通道、检查点、恢复决策、心跳对账、执行状态清单对账、Outbox 死信与基础指标均已可用。**NeoTask 1.x 尚未接入 NeoFlow consumer/reporter，真实执行面闭环仍依赖契约兼容 Worker 替身验证**；运行输入/输出、事件史与 Incident 属于后续版本。
+控制面已进入 v0.3.0 发布候选：定义管理、DAG 调度、租约与 Fencing、超时、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 死信与基础指标均已可用。**NeoTask 2.0 的 `neotask[flow]` 执行面接入已实现，并与 NeoFlow 0.3 通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵；NeoTask 2.0 包待正式发布，NeoTask 1.x 保持独立可用**。沙箱执行面（隔离运行时）延后至后续版本或伴随组件，当前对 `sandbox_policy` fail-closed；运行输入/输出、事件史与 Incident 属于 v0.4。
 :::
 
 ## 30 秒了解
@@ -43,8 +43,9 @@ NeoFlow 是 HelpenX 的分布式工作流控制面，用 Go 实现。它负责 W
 | 执行超时与重试 | 已交付 | 节点超时、最大尝试次数、退避重排、暂停期间不计时 | [执行授权](execution-authorization.md) |
 | 取消/暂停/恢复 | 已交付 | 控制指令携带 fencing；拒绝、失败或超时 fail-closed | [执行授权](execution-authorization.md) |
 | 检查点 | 已交付 | 引用上报/确认、代际与单调序号校验、重排下发恢复上下文 | [恢复与对账](recovery.md) |
-| 故障恢复 | 已交付（控制面） | 心跳过期对账、ReplaySafety 评估、自动重排/人工/中止 | [恢复与对账](recovery.md) |
-| 沙箱与执行证明 | 已交付（控制面） | 信任级别、沙箱策略准入、无能力实例 fail-closed、证明校验 | [沙箱与证明](sandbox.md) |
+| 故障恢复 | 已交付 | 心跳/Lease 过期对账、ReplaySafety 评估、自动重排，以及 `MANUAL` 记录的 `REQUEUE`/`ABORT` 人工闭环 | [恢复与对账](recovery.md) |
+| NeoTask 2.0 跨面执行面接入 | 已实现（待发布） | `neotask[flow]` 四端口、Redis Streams 与 HTTPS Webhook 适配器、多目标出站、任务级暂停/恢复；真实联调、跨仓 CI 与故障矩阵通过 | [传输与消息](transport.md) |
+| 沙箱与执行证明 | 已交付（控制面） | 信任级别、沙箱策略准入、无能力实例 fail-closed、证明校验；沙箱隔离运行时由伴随组件或后续版本提供 | [沙箱与证明](sandbox.md) |
 | Outbox / 死信 / 指标 | 已交付 | 退避重试、死信查询/重放 CLI、`/metrics` 投递计数 | [运维手册](operations.md) |
 | 运行输入/输出与事件史 | 规划中 | v0.4 补齐数据基础与可诊断性 | [路线图](roadmap.md) |
 | 执行状态清单对账 | 已交付（控制面） | 实例恢复后上报在途/未确认终态，缺失授权按 ReplaySafety 重排，终态/代际冲突转人工 | [恢复与对账](recovery.md) |
@@ -98,17 +99,19 @@ go run ./cmd/neoflow
 
 ## 契约与版本
 
-- 契约基线：HelpenX Shared Contracts `0.3.0`（Unreleased `0.3.1` 增量已在源码中消费）。
+- 契约基线：HelpenX Shared Contracts `0.4.0`（已发布）。
+- 当前控制面：NeoFlow `0.3.x`（0.3.0 发布候选）；执行面：NeoTask `2.0.x` 的 `neotask[flow]`（待发布，1.x 保持独立可用）。
+- 端到端传输：Redis Streams；NeoTask 同时提供 HTTPS Webhook 适配器，可接入兼容接收端（NeoFlow 暂无 Webhook 接收端点）。
 - NeoFlow ↔ NeoTask 执行接口：`HEPX-SC-INT-002`，由权威契约仓库维护。
 - 所有跨服务消息必须通过 JSON Schema 校验；字段缺失时先改契约，不在代码中私扩通道。
 - 当前版本边界与退出条件以[路线图](roadmap.md)为准，不以本文的能力表推断生产就绪度。
 
 ## 不在官网发布的内容
 
-仓库中的 `docs/internal/` 保存实施计划、历史草案与已废弃协议。这些内容不进入官网构建，避免把内部排期或历史方案误当作对外承诺：
+NeoFlow 仓库 `docs/` 中的实施计划、历史草案与兼容矩阵不进入官网构建，避免把内部排期或历史方案误当作对外承诺：
 
-- `internal/development-plan.md`：NF 任务编号与阶段拆分。
-- `internal/orchestrator-evolution.md`：早期 Redis 状态方案草案。
-- `internal/communication-protocol.md`：已废弃的 Redis 专用通信协议。
+- `docs/development-plan.md`：NF 任务编号、阶段拆分与实施记录。
+- `docs/compatibility-matrix.md`：NeoFlow × NeoTask × Shared Contracts 兼容矩阵。
+- `docs/orchestrator-evolution.md`：早期 Redis 状态方案草案。
 
 当前实现与版本演进只以本索引、[路线图](roadmap.md)与[架构设计](architecture.md)为准。

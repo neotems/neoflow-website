@@ -5,8 +5,8 @@ description: NeoFlow 控制面分层、依赖规则、控制面与执行面边�
 
 # NeoFlow 架构说明
 
-**版本**：v1.0  
-**契约基线**：HelpenX Shared Contracts 0.3.0  
+**版本**：v1.1  
+**契约基线**：HelpenX Shared Contracts 0.4.0  
 **执行接口**：HEPX-SC-INT-002
 
 ## 使用场景
@@ -22,7 +22,7 @@ NeoFlow 是 HelpenX 的分布式工作流控制面。
 
 - **负责**：Workflow 生命周期、DAG 推进、全局调度、执行授权、状态对账、故障恢复、人工介入协调。
 - **不负责**：Agent 代码执行、沙箱运行时、本地 Worker 管理、大文件传输。这些由 NeoTask 执行面承担；NeoFlow 只负责信任级别与沙箱策略的透传、调度准入、拒绝降级和执行证明审计。
-- **通信方式**：与 NeoTask 之间只通过 Shared Contracts 定义的消息交互；默认使用 Redis Streams 承担任务/事件传输与缓存，传输层通过端口可替换。
+- **通信方式**：与 NeoTask 之间只通过 Shared Contracts 定义的消息交互；当前端到端链路默认使用 Redis Streams 承担任务/事件传输与缓存，传输层通过端口可替换。NeoTask 2.0 另提供 HTTPS Webhook 适配器，可接入兼容接收端；NeoFlow 目前没有 Webhook 接收端点。
 
 控制权唯一：任一时刻，同一 Node Execution 只有一个被认可的 Assignment + Lease + FencingToken 组合。
 
@@ -140,25 +140,26 @@ flowchart LR
 已实现并有测试：
 
 - 配置、日志、生命周期、HTTP 探针、契约校验、PostgreSQL 连接池。
-- Workflow 与 Worker 实例聚合、状态机、应用服务、端口、内存与 PostgreSQL 适配器。
-- PostgreSQL 事务 Store、内嵌迁移执行器、Workflow/Definition/Node/Assignment/Worker/Outbox/Inbox 仓储。
-- Workflow Definition HTTP API、DAG 内核、运行启动/查询/取消与运行视图。
-- NeoTask 注册、心跳、Inbox 去重，Redis Streams Transport、Outbox 投递器。
-- Scheduler、Assignment、基础 Lease/FencingToken、Execution 确认/结果处理。
-- 沙箱策略透传、调度准入、执行证明校验与审计日志。
+- Workflow、Run、Node Execution、Assignment、Lease、Recovery、Worker 实例等领域聚合、状态机、应用服务、端口、内存与 PostgreSQL 适配器。
+- PostgreSQL 事务 Store、内嵌迁移执行器，以及 Workflow/Definition/Node/Execution/Assignment/Lease/Control/Checkpoint/Recovery/Worker/Outbox/Inbox 仓储。
+- Workflow Definition API、DAG 内核、运行启动/查询/暂停/恢复/取消、进度与运行视图。
+- NeoTask 注册、心跳、Inbox 去重、Redis Streams Transport、Outbox 投递器与死信重放。
+- Scheduler、Assignment、Lease/FencingToken、控制通道、执行超时、Lease 续租与过期回收。
+- 检查点生命周期、Recovery 记录与 ReplaySafety 决策、人工恢复 `REQUEUE`/`ABORT` 闭环、心跳与执行状态清单对账。
+- 沙箱策略透传、调度准入、执行证明校验与审计日志；沙箱隔离运行时由伴随组件或后续版本提供，当前对 `sandbox_policy` fail-closed。
 
-v0.2 功能已完成：
+v0.3.0 发布候选范围已完成：
 
-- 节点优先级、超时与基础重试。
-- 容量匹配与 Assignment 接受超时重新匹配。
-- 执行进度回传。
-- 待执行：双实例闭环与 PostgreSQL/Redis 故障演练。
+- 节点优先级、超时、基础重试、容量匹配与 Assignment 接受超时重新匹配。
+- 取消/暂停/恢复控制闭环、暂停期间不计时、控制失败 fail-closed。
+- Outbox 重试/退避/死信与投递指标、实例心跳过期标记与健康状态滞回。
+- 真实跨面验收：NeoTask 2.0 `neotask[flow]` 5 例联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵通过。
 
-后续版本按内部实施计划推进：
+后续版本按规划推进：
 
-- 自动恢复重排、心跳超时对账与人工介入；Lease 续租、Checkpoint 上报/确认与恢复上下文、Recovery 记录/安全决策、执行超时最终化、控制失败收口与实例心跳过期标记已交付。
-- Outbox 重试/退避/死信、健康状态滞回。
-- 指标、追踪、多租户配额、认证与 HA。
+- v0.4：运行输入/输出、结果持久化、运行事件史、持久化定时器、Incident/DLQ 重放与 Worker/任务版本兼容。
+- v0.5 ~ v0.9：复杂 DAG、人工介入、追踪、多租户配额、认证与 HA。
+- 沙箱执行面（隔离运行时）作为伴随组件或后续版本推进。
 
 ## 7. 扩展点
 

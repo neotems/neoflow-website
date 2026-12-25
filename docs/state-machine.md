@@ -107,7 +107,7 @@ stateDiagram-v2
 | `PAUSED` | `RUNNING`、`CANCELLING` |
 | `CANCELLING` | `CANCELLED`、`FAILED` |
 
-终态：`CANCELLED`、`SUCCEEDED`、`FAILED`、`TIMED_OUT`。暂停与恢复尚未通过 HTTP 暴露。
+终态：`CANCELLED`、`SUCCEEDED`、`FAILED`、`TIMED_OUT`。暂停与恢复通过 `POST /v1/workflows/{workflow_id}/runs/{run_id}/pause|resume` 暴露；PAUSE 需执行面确认后进入 `PAUSED`。
 
 ## 5. NodeExecution 状态机（已实现）
 
@@ -129,7 +129,7 @@ Assignment：
 | `PENDING` | `EXPIRED`、`REVOKED` | 接受超时扫描、控制面撤销 |
 | `ACCEPTED` | `COMPLETED`、`REVOKED` | 执行结束、撤销 |
 
-Lease 与 Assignment 同步：`ACTIVE → EXPIRED`（完成或接受超时），`ACTIVE → REVOKED`（撤销）。Lease 续租尚未实现。
+Lease 与 Assignment 同步：`ACTIVE → EXPIRED`（完成或接受超时），`ACTIVE → REVOKED`（撤销）。活动 Lease 可在窗口内通过 `execution.lease.renewal` 续租，`renewal_id` 幂等。
 
 ## 7. 规划中的状态机
 

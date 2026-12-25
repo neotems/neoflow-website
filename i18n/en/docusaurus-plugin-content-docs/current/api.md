@@ -5,8 +5,8 @@ description: 'NeoFlow HTTP API: probes, metrics, Workflow Definition, run lifecy
 
 # HTTP API
 
-**Version**: v1.2
-**Status**: Operational probes, the Workflow Definition API, and the Workflow Run lifecycle (start, query, cancel, history) are implemented; the Execution / Human Interaction APIs are pending. v0.4 plans to add run inputs/outputs, a run event timeline, and Incident- and timer-related endpoints.
+**Version**: v1.3
+**Status**: Operational probes, the Workflow Definition API, the Workflow Run lifecycle (start, query, pause, resume, cancel, history), and recovery record query/manual closure are implemented; the Execution / Human Interaction APIs are pending. v0.4 plans to add run inputs/outputs, a run event timeline, and Incident- and timer-related endpoints.
 
 ## Use Cases
 
@@ -56,7 +56,8 @@ Readiness probe. Aggregates all `health.Checker`s, each with its own timeout; an
   "status": "ok",
   "checks": [
     {"name": "contracts", "status": "ok"},
-    {"name": "database", "status": "ok"}
+    {"name": "database", "status": "ok"},
+    {"name": "redis", "status": "ok"}
   ]
 }
 ```
@@ -65,6 +66,7 @@ Readiness probe. Aggregates all `health.Checker`s, each with its own timeout; an
 |---|---|---|
 | `contracts` | `contracts.RegistryChecker` | Number of loaded Schemas is greater than 0 |
 | `database` | `postgres.PoolChecker` | Connection pool Ping; not registered when DSN is unconfigured |
+| `redis` | `redisstream.Checker` | Redis Ping; not registered when transport is disabled |
 
 Failure example (503):
 
@@ -87,7 +89,7 @@ Build information and the contract load count.
   "version": "dev",
   "commit": "unknown",
   "build_date": "unknown",
-  "contract_schemas": 97
+  "contract_schemas": 92
 }
 ```
 
@@ -118,7 +120,7 @@ Metrics are cumulative in-process values that reset to zero when the process res
 
 ### Workflow Definition API
 
-Request and response structures follow the Shared Contracts `workflow` domain (0.3.0). Definition documents are passed as YAML text, and their internal structure is governed by the NeoFlow definition document specification.
+Request and response structures follow the Shared Contracts `workflow` domain (0.4.0). Definition documents are passed as YAML text, and their internal structure is governed by the NeoFlow definition document specification.
 
 | Method | Path | Purpose | Request Schema | Success response |
 |---|---|---|---|---|
@@ -173,6 +175,9 @@ Run endpoints require the tenant header and a database. Starting a run freezes t
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/cancel` | Cancel a run; repeated cancels are idempotent | `200` + run view |
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/pause` | Request a pause; enters PAUSING when there is an active assignment, and PAUSED after confirmation | `200` + run view |
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/resume` | Resume a PAUSED run and issue RESUME | `200` + run view |
+| `GET` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries` | List recovery audit records for the run | `200` + `{"recoveries":[...]}` |
+| `GET` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries/{recovery_id}` | Get one recovery audit record | `200` + recovery record |
+| `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries/{recovery_id}/resolve` | Close an open `MANUAL` recovery with `REQUEUE` or `ABORT` | `200` + `{"applied":true,"recovery":{...}}` |
 
 Run view fields:
 
@@ -206,6 +211,20 @@ Run view fields:
 Run states: `RUNNING`, `PAUSING`, `PAUSED`, `CANCELLING`, `CANCELLED`, `SUCCEEDED`, `FAILED`, `TIMED_OUT`. Node states: `PENDING`, `READY`, `RUNNING`, `SUCCEEDED`, `FAILED`, `CANCELLED`, `TIMED_OUT`. A workflow has at most one active run at a time; an operation not allowed in the current state returns `409` with code `invalid_state`.
 
 Cancel/pause/resume writes a control message for the active assignment (carrying the assignment and the FencingToken); a PAUSE only moves the run to PAUSED after the execution plane ACKs or completes its result. Cancel ACK/result records are stored in control_requests.
+
+### Workflow Recovery API
+
+Recovery record queries and manual closure require the tenant header and a database. Record fields include `decision`, `recovery_status`, `reason`, `message`, `replay_safety`, previous/new `assignment`/`fencing_token`, checkpoint reference, and timestamps.
+
+Manual resolution request body:
+
+```json
+{"action": "REQUEUE", "message": "worker recovered"}
+```
+
+- `REQUEUE`: only for open `MANUAL` records; revokes the old authorization, dispatches a new Assignment and FencingToken, and records the new generation.
+- `ABORT`: fail-closed terminates the run and aborts other open `MANUAL` records in the same run.
+- Repeating the same action is idempotent (`applied: false`); conflicts in action, state, checkpoint, or Worker availability return stable `409`/`422` error codes.
 
 The current run start does not accept business input, and the `task_input` dispatched to the execution plane is empty. Node inputs/outputs, result queries, and the run event timeline fall under the v0.4 "execution semantics and run history" scope.
 

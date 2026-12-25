@@ -5,8 +5,8 @@ description: NeoFlow HTTP API：探针、指标、Workflow Definition、运行�
 
 # HTTP 接口
 
-**版本**：v1.2  
-**状态**：已实现运维探针、Workflow Definition API 与 Workflow Run 生命周期（启动、查询、取消、历史）；Execution / Human Interaction API 待实现。v0.4 计划增加运行输入/输出、运行事件时间线、Incident 与定时器相关端点。
+**版本**：v1.3  
+**状态**：已实现运维探针、Workflow Definition API、Workflow Run 生命周期（启动、查询、暂停、恢复、取消、历史）与恢复记录查询/人工闭环；Execution / Human Interaction API 待实现。v0.4 计划增加运行输入/输出、运行事件时间线、Incident 与定时器相关端点。
 
 ## 使用场景
 
@@ -56,7 +56,8 @@ description: NeoFlow HTTP API：探针、指标、Workflow Definition、运行�
   "status": "ok",
   "checks": [
     {"name": "contracts", "status": "ok"},
-    {"name": "database", "status": "ok"}
+    {"name": "database", "status": "ok"},
+    {"name": "redis", "status": "ok"}
   ]
 }
 ```
@@ -65,6 +66,7 @@ description: NeoFlow HTTP API：探针、指标、Workflow Definition、运行�
 |---|---|---|
 | `contracts` | `contracts.RegistryChecker` | 已加载 Schema 数量大于 0 |
 | `database` | `postgres.PoolChecker` | 连接池 Ping；未配置 DSN 时不注册 |
+| `redis` | `redisstream.Checker` | Redis Ping；未启用传输时不注册 |
 
 失败示例（503）：
 
@@ -87,7 +89,7 @@ description: NeoFlow HTTP API：探针、指标、Workflow Definition、运行�
   "version": "dev",
   "commit": "unknown",
   "build_date": "unknown",
-  "contract_schemas": 97
+  "contract_schemas": 92
 }
 ```
 
@@ -118,7 +120,7 @@ neoflow_outbox_publish_dead_lettered_total 1
 
 ### Workflow Definition API
 
-请求与响应结构以 Shared Contracts `workflow` 领域（0.3.0）为准。定义文档以 YAML 文本传递，内部结构由 NeoFlow 定义文档规范约束。
+请求与响应结构以 Shared Contracts `workflow` 领域（0.4.0）为准。定义文档以 YAML 文本传递，内部结构由 NeoFlow 定义文档规范约束。
 
 | 方法 | 路径 | 用途 | 请求 Schema | 成功响应 |
 |---|---|---|---|---|
@@ -173,6 +175,9 @@ curl -X POST http://localhost:8080/v1/workflows \
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/cancel` | 取消运行；重复取消幂等 | `200` + 运行视图 |
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/pause` | 请求暂停；有活动授权时进入 PAUSING，确认后 PAUSED | `200` + 运行视图 |
 | `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/resume` | 恢复 PAUSED 运行并下发 RESUME | `200` + 运行视图 |
+| `GET` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries` | 查询运行内的恢复审计记录 | `200` + `{"recoveries":[...]}` |
+| `GET` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries/{recovery_id}` | 查询单条恢复审计记录 | `200` + 恢复记录 |
+| `POST` | `/v1/workflows/{workflow_id}/runs/{run_id}/recoveries/{recovery_id}/resolve` | 以 `REQUEUE` 或 `ABORT` 闭环未完成的 `MANUAL` 恢复 | `200` + `{"applied":true,"recovery":{...}}` |
 
 运行视图字段：
 
@@ -206,6 +211,20 @@ curl -X POST http://localhost:8080/v1/workflows \
 运行状态：`RUNNING`、`PAUSING`、`PAUSED`、`CANCELLING`、`CANCELLED`、`SUCCEEDED`、`FAILED`、`TIMED_OUT`。节点状态：`PENDING`、`READY`、`RUNNING`、`SUCCEEDED`、`FAILED`、`CANCELLED`、`TIMED_OUT`。同一工作流同时至多一个活动运行；状态不允许的操作返回 `409`，code `invalid_state`。
 
 取消/暂停/恢复会为活动授权写入控制消息（携带 assignment 与 FencingToken）；PAUSE 需执行面 ACK/结果完成后运行才进入 PAUSED。取消的 ACK/结果记录在 control_requests。
+
+### Workflow Recovery API
+
+恢复记录查询与人工闭环要求租户头与数据库。记录字段包含 `decision`、`recovery_status`、`reason`、`message`、`replay_safety`、上一代与新一代 `assignment`/`fencing_token`、检查点引用与时间戳。
+
+人工闭环请求体：
+
+```json
+{"action": "REQUEUE", "message": "worker recovered"}
+```
+
+- `REQUEUE`：仅用于未完成 `MANUAL` 记录；撤销旧授权、派发新的 Assignment 与 FencingToken，并记录新代际。
+- `ABORT`：fail-closed 终止运行，并中止同一运行内其他未完成 `MANUAL` 记录。
+- 重复提交相同动作幂等（`applied: false`）；异动、状态、检查点或无可用 Worker 冲突返回 `409`/`422` 稳定错误码。
 
 当前启动运行不接受业务输入，派发到执行面的 `task_input` 为空；节点输入/输出、结果查询与运行事件时间线属于 v0.4「执行语义与运行历史」范围。
 

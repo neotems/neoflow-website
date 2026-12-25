@@ -1,22 +1,23 @@
 ---
 sidebar_label: Roadmap
-description: NeoFlow version evolution, delivered capabilities, exit criteria, and the plan from v0.2.1 through v2.0.
+description: NeoFlow version evolution, delivered capabilities, exit criteria, and the plan from v0.3 through v2.0.
 ---
 
 # NeoFlow Version Evolution Roadmap
 
-**Status**: Draft, pending confirmation
-**Document version**: 1.2 (2026-12-05 addendum: v0.2.1 cross-plane closure and contract gating)
-**Contract baseline**: HelpenX Shared Contracts 0.3.0
+**Status**: Current public roadmap
+**Document version**: 1.3 (2026-12-25: synced to the v0.3.0 release candidate and NeoTask 2.0 integration status)
+**Contract baseline**: HelpenX Shared Contracts 0.4.0
 **Execution interface**: HEPX-SC-INT-002
-**Related documents**: `internal/development-plan.md` (internal), [architecture.md](architecture.md), [database.md](database.md), [deployment.md](deployment.md)
+**Related documents**: `docs/development-plan.md` in the NeoFlow repository (internal), [architecture.md](architecture.md), [database.md](database.md), [deployment.md](deployment.md)
 
 ## 0. Executive summary
 
-- Version mainline: `0.1 engineering foundation + basic DAG → 0.2 control plane MVP → 0.2.1 NeoTask execution plane integration → 0.3 reliable execution → 0.4 execution semantics and run history → 0.5 Alpha → 0.9 Beta → 1.0 GA → 1.x scale-out → 2.0 visualization`.
-- Current implementation status: v0.1 is delivered; v0.2 control plane features are complete, but **NeoTask 1.x has no assignment/lease adapter yet, so the real execution plane closure is incomplete**; the current two-instance closure can only be verified by a contract-compatible Worker stand-in. The v0.3 sandbox admission, execution proof, Outbox retry/dead letter and delivery metrics, active Lease expiry reclaim and renewal, execution timeout finalization, control failure closure, Checkpoint reporting/acknowledgement, Recovery records/ReplaySafety automatic requeue, heartbeat timeout reconciliation, execution state inventory reconciliation, and instance heartbeat expiry marking have been delivered ahead of schedule; real NeoTask inventory reporting still awaits joint debugging.
-- **Cross-plane closure is the biggest current risk**: NeoTask 2.0 "NeoFlow execution plane integration" remains deferred; NeoFlow v0.2 cannot be called end-to-end complete. A v0.2.1 execution plane integration must be added, and contract increments plus cross-repository integration tests must become version exit criteria.
-- **v0.4 is the key version in this addendum**: it completes input/output, result persistence, run event history, persistent timers, Incident, and Worker/task version compatibility. Without this layer, complex DAGs, replay, and production diagnostics all lack a data foundation.
+- Version mainline: `0.1 engineering foundation + basic DAG → 0.2 control plane MVP → 0.3 reliable execution → 0.4 execution semantics and run history → 0.5 Alpha → 0.9 Beta → 1.0 GA → 1.x scale-out → 2.0 visualization`. The former v0.2.1 NeoTask execution-plane integration has been merged into v0.3 and is no longer released separately.
+- Current implementation status: v0.1 and v0.2 are delivered; v0.3.0 is a **release candidate** whose core scope is complete and awaits release. The control plane delivers Lease/Fencing, renewal and expiry reclamation, execution timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and delivery metrics. NeoTask 2.0's `neotask[flow]` implements the four ports, Redis Streams and HTTPS Webhook adapters, multi-target outbound, and task-level pause/resume, and has passed five real integration cases, a six-node two-process DAG cross-repo CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0.0 package awaits release, while NeoTask 1.x remains independently usable.
+- **Cross-plane closure has passed real acceptance**: the compatibility matrix and release gate for NeoFlow 0.3.x × NeoTask 2.0.x × Shared Contracts 0.4.0 are delivered. The real execution-plane path uses Redis Streams; NeoTask also provides HTTPS Webhook adapters (NeoFlow currently has no Webhook ingress endpoint).
+- **The sandbox execution runtime is deferred**: the control plane delivers trust-level/sandbox-policy pass-through, scheduling admission, fail-closed behavior when no capable instance exists, and execution proof validation; actual isolated execution is provided by a companion component or a later version and does not block the v0.3.0 release.
+- **v0.4 is the next key version**: it completes input/output, result persistence, run event history, persistent timers, Incident, and Worker/task version compatibility. Without this layer, complex DAGs, replay, and production diagnostics all lack a data foundation.
 - Before 1.0, four hard gates must be passed: crash consistency, execution semantic completeness, run diagnosability, and cross-plane consistency (see Section 10.1).
 - **Redis serves both task/event transport and caching**; the first and default transport is Redis Streams, Pub/Sub is not used for the task channel, and MQ is not treated as a parallel mainline.
 - **PostgreSQL is always the authoritative control plane state**; Redis only serves transport, caching, rate limiting, and rebuildable indexes, and never carries execution authorization; MQ/RPC retain only the Transport port, and implementation is triggered by later requirements.
@@ -26,9 +27,8 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 
 ```mermaid
 flowchart LR
-    V01["v0.1 Engineering foundation + basic DAG<br/>Delivered"] --> V02["v0.2 Control plane MVP<br/>Features complete"]
-    V02 --> V021["v0.2.1 NeoTask execution plane integration<br/>Real cross-plane closure"]
-    V021 --> V03["v0.3 Reliable execution<br/>In progress: sandbox delivered"]
+    V01["v0.1 Engineering foundation + basic DAG<br/>Delivered"] --> V02["v0.2 Control plane MVP<br/>Delivered"]
+    V02 --> V03["v0.3 Reliable execution<br/>Release candidate: core scope complete"]
     V03 --> V04["v0.4 Execution semantics and run history"]
     V04 --> V05["v0.5 Alpha"]
     V05 --> V09["v0.9 Beta"]
@@ -44,9 +44,9 @@ flowchart LR
 | Stage | Goal | Status |
 |---|---|---|
 | v0.1 | Runnable, migratable, verifiable engineering foundation; basic DAG advancement works (test executor) | Delivered |
-| v0.2 | Single control plane, DAG connected to the execution plane, Redis transport/cache control plane MVP | Control plane complete; real NeoTask integration incomplete |
-| v0.2.1 | NeoTask execution plane integration: real consumer/reporter, two-instance closure, cross-repository integration tests | Planned (blocks v0.3) |
-| v0.3 | Lease/Fencing, restart recovery, safe reassignment, and untrusted execution admission | In progress (sandbox delivered; contract 0.3.0 released; depends on v0.2.1) |
+| v0.2 | Single control plane, DAG connected to the execution plane, Redis transport/cache control plane MVP | Delivered (control plane) |
+| v0.2.1 | NeoTask execution plane integration: real consumer/reporter, two-instance closure, cross-repository integration tests | Merged into v0.3 (delivered by NeoTask 2.0 `neotask[flow]`) |
+| v0.3 | Lease/Fencing, restart recovery, safe reassignment, and untrusted execution admission | Release candidate (0.3.0 core scope complete, pending release; sandbox execution runtime deferred) |
 | v0.4 | Execution semantics and run history: input/output, result persistence, event history, timers, Incident, Worker version | Planned |
 | v0.5 | Complex DAG, triggers, human intervention, Artifact references, Agent shadow mode | Planned |
 | v0.9 | Multi-instance HA, node health monitoring, fair scheduling, identity and policy, OpenTelemetry, Agent-assisted recovery | Planned |
@@ -90,29 +90,29 @@ flowchart LR
 | Engineering skeleton, configuration, logging, probes, contract loading | v0.1 | Delivered | — |
 | YAML Definition, DAG validation and basic advancement | v0.1 | Delivered | Verified by test executor |
 | PostgreSQL migrations and production Repository | v0.2 | Delivered | Includes workflow, definition, node, authorization, Worker, Outbox/Inbox |
-| NeoFlow-side registration, heartbeat and Inbox deduplication | v0.2 | Delivered | Schema validation and idempotency; NeoTask-side adapter not implemented |
-| NeoTask execution plane integration | v0.2.1 | Not started | NeoTask 1.x has no consumer/reporter; 2.0 still deferred |
+| NeoFlow-side registration, heartbeat and Inbox deduplication | v0.2 | Delivered | Schema validation and idempotency; the NeoTask 2.0 side provides inbound/outbound/registry/execution-coordination ports through `neotask[flow]` |
+| NeoTask execution plane integration | v0.3 | Implemented (pending release) | NeoTask 2.0 `neotask[flow]` four ports; five real NeoFlow 0.3 integration cases passed; former v0.2.1 merged into v0.3 |
 | Redis Streams Transport, Outbox delivery | v0.2 | Delivered | Includes consumer group, ACK, Pending reclaim and dead letter |
 | Scheduler, Assignment, Lease/Fencing basic closure | v0.2 | Delivered | Single control plane, single Worker concurrency limit |
-| Workflow start, query, cancel and run view | v0.2 | Delivered | Cancel is persisted only, not yet dispatched to the execution plane |
+| Workflow start, query, cancel and run view | v0.2 | Delivered | Cancel/pause/resume are dispatched through the control channel with ACK/result tracking |
 | Node priority, timeout and basic retry | v0.2 | Delivered | Definition declaration, scheduling ordering, failure requeue and backoff |
 | Capacity matching | v0.2 | Delivered | Takes the larger of database active authorizations and heartbeat-reported load |
 | Assignment acceptance timeout and re-matching | v0.2 | Delivered | Revokes and returns to READY if not acknowledged before the deadline |
 | Execution progress reporting | v0.2 | Delivered | Run view shows progress, stage and messages |
-| Real two-instance closure and PG/Redis failure validation | v0.2.1 | Blocked | Requires a real NeoTask adapter; currently only a contract-compatible Worker stand-in |
+| Real two-instance closure and PG/Redis failure validation | v0.3 | Passed | Six-node two-process DAG cross-repo CI, six-scenario cross-plane fault matrix, and full test suite passed |
 | Node input/output and result persistence | v0.4 | Not started | Current definitions have no I/O fields, dispatched task input is empty, and results only write back status |
 | Run event history and replay foundation | v0.4 | Not started | No append-only run timeline, so replay and single-step diagnostics are impossible |
 | Persistent timers, Incident and DLQ replay | v0.4 | Not started | Long waits, poison messages, and manual takeover lack a persistent model |
 | Worker/task type version compatibility | v0.4 | Not started | No worker_version/task_type_version compatibility matrix |
-| Contract 0.3.0 release (checkpoint/recovery/control fencing) | v0.3 | Released | 2026-12-06; NeoFlow integration in progress |
-| Sandbox admission, execution proof and audit | v0.3 | Delivered ahead of schedule | No degraded dispatch when no matching instance exists; NeoTask-side proof still missing |
+| Contract 0.4.0 release (lease renewal, ReplaySafety, unified capability/field naming) | v0.3 | Released | 2026-12-17; NeoFlow 0.3.x and NeoTask 2.0 aligned |
+| Sandbox admission, execution proof and audit | v0.3 | Delivered (control plane) | No degraded dispatch when no matching instance exists; sandbox execution runtime deferred to a later version or companion component and fails closed |
 | Active Lease expiry reclaim | v0.3 | Delivered | Returns to READY if retry budget remains, terminates the run when exhausted; old results are rejected |
 | Execution timeout finalization | v0.3 | Delivered | Migration 0012 records started_at; RUNNING runs are set TIMED_OUT by node timeout or default timeout and the run is terminated |
 | Cancel/pause/resume control closure | v0.3 | Delivered | CANCEL/PAUSE/RESUME dispatch, ACK/result tracking; PAUSED after PAUSE confirmation; rejection/failure/timeout fail-closed terminate the run |
-| Checkpoint reporting/acknowledgement | v0.3 | Delivered | Validates generation, lease, run generation and monotonic sequence; ACK returns a targeted receipt via Outbox; requeue dispatch carries checkpoint recovery context |
-| Recovery request/record/safe decision | v0.3 | Delivered | Terminal executions auto-ABORT; ReplaySafety=SAFE, attempt budget remaining and available Worker → auto-requeue and return a new generation, otherwise MANUAL |
-| Instance heartbeat expiry marking | v0.3 | Delivered | Expired instances marked UNAVAILABLE and new dispatch stopped; accepted authorizations enter recovery reconciliation; execution state inventory reconciliation integrated into the control plane; recoverable after re-registration |
-| Lease renewal | v0.3 | Delivered | Contract request type is `execution.lease.renewal` (Unreleased); renewed idempotently by renewal_id and returns `execution.lease.renew` |
+| Checkpoint reporting/acknowledgement and lifecycle | v0.3 | Delivered | Validates generation, lease, run generation and monotonic sequence; ACTIVE/SUPERSEDED/EXPIRED lifecycle; requeue dispatch carries the latest ACTIVE checkpoint recovery context |
+| Recovery request/record/safe decision and manual closure | v0.3 | Delivered | Terminal executions auto-ABORT; automatic requeue when SAFE and conditions hold; recovery records can be queried and open `MANUAL` records closed with `REQUEUE` or `ABORT` |
+| Instance heartbeat expiry marking and inventory reconciliation | v0.3 | Delivered | Expired instances marked UNAVAILABLE; Worker inventory reclaims or requeues missing authorizations; terminal/generation/checkpoint conflicts go to manual handling; NeoTask 2.0 reports inventory |
+| Lease renewal | v0.3 | Delivered | Contract request type is `execution.lease.renewal` (released in 0.4.0); renewed idempotently by renewal_id and returns `execution.lease.renew` |
 | Outbox retry, backoff and dead letter | v0.3 | Delivered | Migration 0008; a single failure does not block the same batch; dead letter query/replay CLI and delivery metrics delivered |
 | Fair scheduling, resource model, quotas and backpressure | v0.9 | Incomplete | Currently only static priority and active authorization counting |
 | Identity, policy, OpenTelemetry and OpenAPI/SDK | v0.9 | Incomplete | Currently only trusts tenant headers injected by the gateway |
@@ -122,10 +122,10 @@ flowchart LR
 
 - "PostgreSQL migrations, YAML/DAG, registration, scheduling, Assignment, Redis Transport" can no longer be listed as incomplete.
 - v0.2 control plane features are in place: priority/capacity matching, Assignment acceptance timeout, node timeout/basic retry, and progress reporting.
-- **v0.2 cannot be called an end-to-end closure**: NeoTask 1.x has no NeoFlow consumer/reporter, so real execution plane integration and two-instance validation are moved to v0.2.1; currently only a contract-compatible Worker stand-in can be used for validation.
-- v0.3 has delivered ahead of schedule the sandbox, Outbox retry, control channel, active lease reclaim, execution timeout finalization, Checkpoint reporting/acknowledgement and recovery context, Recovery records/safe decisions, but the reliable execution core is still incomplete and depends on v0.2.1 and contract 0.3.0.
+- The real execution-plane closure has passed acceptance in v0.3: NeoTask 2.0 `neotask[flow]` completed five real integration cases with NeoFlow 0.3, two real NeoTask processes completed a six-node DAG, and the six-scenario cross-plane fault matrix passed.
+- The v0.3.0 core scope is complete and at release-candidate stage: Lease renewal and expiry reclamation, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox retry/dead letters and metrics are delivered; the sandbox execution runtime is deferred to a later version or companion component and does not block release.
 - Current definitions have no node input/output, dispatched `task_input` is empty, and results only write back status; before v0.4 fills this in, complex DAGs, run replay, and production diagnostics have no data foundation.
-- Contract 0.3.0 already covers control fencing, checkpoint/recovery, artifact references, and worker/task versions; run input/output, Incident, and unified error codes remain for later versions, and channels must not be privately extended.
+- Shared Contracts 0.4.0 is released and covers control fencing, checkpoint/recovery, lease renewal, ReplaySafety, artifact references, and worker/task versions; run input/output, Incident, and unified error codes remain for later versions, and channels must not be privately extended.
 
 ## 3. Version scope and exit criteria
 
@@ -158,7 +158,7 @@ Out of scope: instance scheduling and real execution plane dispatch, Redis commu
 
 ### 3.2 v0.2 Control plane MVP
 
-**Status**: Control plane features complete; real NeoTask execution plane integration incomplete, end-to-end closure moved to v0.2.1.
+**Status**: Control plane features complete; the real execution-plane closure passed in v0.3 with NeoTask 2.0 `neotask[flow]`.
 
 **Positioning**: A single control plane, multi-node DAG, Redis transport/cache control plane MVP; not an end-to-end delivery version.
 
@@ -186,41 +186,15 @@ Exit criteria:
 
 Out of scope: real NeoTask adapter, multiple NeoFlow instances, cross-instance automatic recovery, complex conditional DAG, Agent advisor, MQ/RPC adapters (ports only), visualization.
 
-### 3.2.1 v0.2.1 NeoTask execution plane integration
+### 3.2.1 v0.2.1 NeoTask execution plane integration (merged into v0.3)
 
-**Status**: Planned; blocks v0.3.
+**Status**: Merged into v0.3; no longer released separately.
 
-**Positioning**: Advance NeoFlow from "control plane runnable" to "real NeoTask cross-plane closure", no longer relying on a contract-compatible Worker stand-in.
-
-Deliverables:
-
-- A NeoTask optional adapter layer (`neotask[neoflow]` or a standalone bridge): add TaskConsumer and EventReporter without changing the NeoTask 1.x public API.
-- Protocol mapping: Shared Contracts `assignment/task` → NeoTask local Task; `task.progress/completed/failed` → Shared Contracts `execution.progress/result`.
-- Identity and idempotency: mapping rules for `registration_id`, `worker_instance_id`, `task_id`, `attempt`, and `idempotency_key`; duplicate assignments do not produce duplicate executions.
-- Control channel: cancel/pause/resume targets must carry `assignment_id` and `fencing_token`, and old authorization instructions must not take effect.
-- Sandbox capability: NeoTask reports the real `sandbox_support` on registration; results carry `sandbox_attestation` or an explicit lack of support.
-- Cross-repository integration: startup, shutdown, message duplication/loss/out-of-order, and Redis restart tests with two real NeoTask processes + PostgreSQL + Redis.
-- Integration CI: fixed NeoFlow, NeoTask, and Shared Contracts versions with Fixtures, running real cross-repository.
-
-Dependencies and contracts:
-
-- Requires the minimal control fields from Shared Contracts 0.3.0 (`assignment_id`, `fencing_token`, `apply_deadline`) and error codes; reuses the 0.3.0 assignment/task/result bodies.
-- NeoTask 2.0 is currently deferred; if NeoTask 2.0 is not started, a standalone bridge must be implemented, and the NeoTask 1.x local wire protocol must not be exposed to NeoFlow directly.
-
-Exit criteria:
-
-- A 5+ node DAG completes on two real NeoTask processes, with traceable result and input/output summaries.
-- Duplicate delivery, duplicate ACK, and duplicate results do not produce duplicate valid executions; old FencingToken results are rejected.
-- Killing either NeoTask process returns unfinished nodes to a re-matchable state; old results must not overwrite new authorizations.
-- Cancel/pause instructions reach the execution plane; after a Redis restart, Outbox can be replayed and Inbox deduplication works.
-- Cross-repository CI passes with real NeoTask versions, and all Contract Fixtures pass.
-- Mocks, empty implementations, or contract-compatible Workers must not replace real NeoTask acceptance.
-
-Out of scope: Lease renewal, in-flight disconnect recovery, Checkpoint, Incident, complete run input/output model (v0.3/v0.4).
+**Delivery**: Delivered by NeoTask 2.0's optional `neotask[flow]` subpackage with four ports (task inbound, event outbound, instance registry, execution coordination) and Redis Streams / HTTPS Webhook adapters; NeoTask 1.x remains independently usable. Two real NeoTask processes completed a six-node fan-out/join DAG in cross-repo CI, the six-scenario cross-plane fault matrix passed, and five real NeoFlow integration cases passed.
 
 ### 3.3 v0.3 Reliable execution
 
-**Status**: In progress. Sandbox admission, execution proof, Outbox retry/dead letter, active Lease expiry reclaim and renewal, execution timeout finalization, control failure closure, control channel, Checkpoint reporting/acknowledgement and recovery context, Recovery records/ReplaySafety automatic requeue, heartbeat timeout reconciliation, execution state inventory reconciliation and instance heartbeat expiry marking have been delivered ahead of schedule; real NeoTask inventory reporting still awaits joint debugging. Contract 0.3.0 is released, and the remainder depends on the real NeoTask integration in v0.2.1.
+**Status**: Release candidate. Core scope is complete and awaits release; NeoTask 2.0 `neotask[flow]` real integration, the six-node two-process DAG, and the six-scenario cross-plane fault matrix passed. The sandbox execution runtime is deferred to a later version or companion component and does not block the v0.3.0 release.
 
 **Positioning**: Move from "runs successfully" to "safely converges after failure", and complete the execution plane control channel.
 
@@ -230,13 +204,13 @@ Deliverables:
 - FencingToken database atomic increment and concurrent generation validation.
 - Complete Execution state machine, cancel, timeout, finalization, result validation: control plane execution timeout scanning delivered; timed-out nodes enter `TIMED_OUT` and terminate the run; timing is paused during pause and restarts after resume.
 - Cancel/pause/resume control channel: CANCEL/PAUSE/RESUME dispatch and ACK/result tracking delivered; pause enters PAUSED only after the execution plane result completes; PAUSE/RESUME rejection, failure, or exceeding the apply deadline fail-closed terminates the run.
-- Recovery V1: heartbeat timeout → reconciliation → ReplaySafety determination → safe-scenario reassignment (heartbeat timeout reconciliation, execution state inventory reconciliation, and SAFE automatic requeue delivered on the control plane).
-- Recovery Record: old/new Assignment, Lease, FencingToken, reason, result (records, ReplaySafety, and MANUAL/ABORT/REQUEUE decisions delivered; automatic RETRY pending).
-- Checkpoint reference registration and validation: validates authorization generation, lease, run generation, and monotonic sequence, with confirmation returned as a targeted Outbox receipt; mapped to NeoTask local checkpoints via the bridge without duplicating two sets of state (reference reporting/acknowledgement and requeue recovery context delivered).
+- Recovery V1: heartbeat timeout → reconciliation → ReplaySafety determination → safe-scenario reassignment (heartbeat timeout reconciliation, execution state inventory reconciliation, and SAFE automatic requeue delivered; open `MANUAL` records can be closed manually with `REQUEUE`/`ABORT`).
+- Recovery Record: old/new Assignment, Lease, FencingToken, reason, result (records, ReplaySafety, and MANUAL/ABORT/REQUEUE decisions delivered; automatic RETRY left for a later version).
+- Checkpoint reference registration and validation: validates authorization generation, lease, run generation, and monotonic sequence, with confirmation returned as a targeted Outbox receipt; manages the ACTIVE/SUPERSEDED/EXPIRED lifecycle and requeue dispatch carries only the latest ACTIVE checkpoint recovery context.
 - Outbox retry, backoff, dead letter (delivered; dead letter query/replay CLI and delivery metrics delivered).
-- Instance health states and hysteresis; unhealthy instances stop accepting work; reconciliation after communication is restored (heartbeat expiry marking, dispatch stop, accepted authorization reconciliation, and execution state inventory reconciliation delivered on the control plane).
-- Execution plane security baseline: trust level and sandbox policy pass-through, sandbox capability admission, fail-closed when no sandbox instance is available, execution proof validation and audit.
-- Contract 0.3.0: checkpoint reporting/acknowledgement, recovery decision/abort, control fencing, artifact announcement, and unified error codes.
+- Instance health states and hysteresis; unhealthy instances stop accepting work; reconciliation after communication is restored (heartbeat expiry marking, dispatch stop, accepted authorization reconciliation, and execution state inventory reconciliation delivered; NeoTask 2.0 reports inventory).
+- Execution plane security baseline: trust level and sandbox policy pass-through, sandbox capability admission, fail-closed when no sandbox instance is available, execution proof validation and audit; the sandbox runtime is provided by a companion component or later version, and NeoTask 2.0 fails closed on `sandbox_policy`.
+- Contract 0.4.0: checkpoint reporting/acknowledgement, recovery decision/abort, control fencing, lease renewal, ReplaySafety, artifact announcement, and unified error codes.
 
 Exit criteria:
 
@@ -246,8 +220,9 @@ Exit criteria:
 - Tasks with a sandbox policy only land on instances with the corresponding sandbox capability; when no instance is available, scheduling is refused rather than degraded.
 - A heartbeat timeout does not directly mark the task as failed.
 - Unsafe tasks enter manual waiting or failure and are not blindly replayed.
-- Contract 0.3.0 and the NeoTask profile pass cross-language Fixtures.
+- Contract 0.4.0 and the NeoTask profile pass cross-language Fixtures.
 - Fault injection tests pass.
+- Two real NeoTask processes complete a six-node DAG, and every cross-plane message passes Schema validation.
 
 ### 3.4 v0.4 Execution semantics and run history
 
@@ -271,7 +246,7 @@ Dependencies and contracts:
 
 - Complete v0.3 Checkpoint recovery context and full reconciliation first, otherwise event history and timers cannot guarantee consistency.
 - Run input, result, event, Incident, and Worker version fields must first extend Shared Contracts, then implement endpoints and table structures; cross-service fields must not be privately extended in NeoFlow.
-- Real input/output and result reporting depend on the v0.2.1/v0.3 NeoTask bridge (Phase 25 NF-243/246/248); the control plane cannot conjure execution results from nothing.
+- Real input/output and result reporting depend on the v0.3 NeoTask 2.0 `neotask[flow]` integration (Phase 25 NF-243/246/248); the control plane cannot conjure execution results from nothing.
 
 Exit criteria:
 
@@ -425,7 +400,7 @@ Exit criteria:
 |---|---|---|
 | v0.1 | Phase 0: NF-000 ~ NF-010; Phase 1: part of NF-011 ~ NF-023; Phase 2: NF-024 ~ NF-027; Phase 3: NF-034 ~ NF-042 (test executor) | Definition, persistence, validation, basic DAG advancement |
 | v0.2 | NF-028 ~ NF-033; NF-037 ~ NF-042 execution plane connection; NF-043; NF-044 ~ NF-051; NF-052 ~ NF-061; NF-062 ~ NF-071; minimal subset of NF-072 ~ NF-081; part of NF-082 ~ NF-090; Redis adapter of NF-123 ~ NF-132 | Control plane MVP (no real NeoTask) |
-| v0.2.1 | Phase 25: minimal subset of NF-241 ~ NF-245, NF-250 | NeoTask execution plane integration and real cross-plane closure |
+| v0.2.1 (merged into v0.3) | Phase 25: NF-241 ~ NF-250 | NeoTask 2.0 `neotask[flow]` execution plane integration and real cross-plane closure |
 | v0.3 | Closure of NF-072 ~ NF-081; closure of NF-082 ~ NF-090; part of NF-091 ~ NF-103; NF-104 ~ NF-109; part of NF-133 ~ NF-141; NF-178 ~ NF-184; Phase 25: NF-244, NF-246 | Reliable execution + untrusted execution admission + execution plane control channel |
 | v0.4 | Phase 20: NF-185 ~ NF-196; Phase 25: NF-243, NF-246, NF-248 | Execution semantics, run history, and result reporting |
 | v0.5 | Phase 21: NF-197 ~ NF-208; Phase 25: NF-249; NF-037 ~ NF-043 enhancements; NF-110 ~ NF-117; NF-118 ~ NF-122; closure of NF-133 ~ NF-141; part of NF-150 ~ NF-158; part of NF-159 ~ NF-165; part of NF-166 ~ NF-177 | Alpha |
@@ -438,28 +413,28 @@ The same NF may be delivered incrementally across versions; the table marks the 
 
 ### 3.11 Cross-plane closure and NeoTask integration gating
 
-**Current facts**: The NeoFlow-side protocol and message handling are implemented, but NeoTask 1.4 has no NeoFlow consumer/reporter; NeoTask 2.0 "NeoFlow execution plane integration" remains deferred. Current end-to-end validation can only use a contract-compatible Worker stand-in, and this must not be used to claim v0.2 is complete.
+**Current facts**: The NeoFlow 0.3.x control plane and NeoTask 2.0 `neotask[flow]` have passed real cross-plane acceptance: five real integration cases, a six-node fan-out/join DAG on two real NeoTask processes, the six-scenario cross-plane fault matrix, and the full local test suite all passed; every cross-plane message passed Shared Contracts 0.4.0 Schema validation. NeoTask 1.x remains an independent task queue and does not connect to the control plane.
 
 **Closure matrix**:
 
 | Version | Control plane | Execution plane | Contract | Closure verdict |
 |---|---|---|---|---|
-| v0.2 | Complete | Contract-compatible Worker stand-in | 0.2.0 | Control plane milestone only |
-| v0.2.1 | Complete | Real NeoTask bridge minimal closure | 0.3.0 minimal control fields | First real cross-plane closure |
-| v0.3 | Reliable execution | bridge + lease/cancel/checkpoint | 0.3.0 | Safe convergence after failure |
-| v0.4 | Execution semantics/history | bridge + result/event/version | 0.4.0 | Diagnosable, replayable |
-| v0.5 | Triggers/human/complex DAG | bridge + human signal | 0.5.0 | Alpha |
+| v0.2 | Complete | Contract-compatible Worker stand-in (historical) | 0.2.0 | Control plane milestone |
+| v0.2.1 (merged into v0.3) | Complete | NeoTask 2.0 `neotask[flow]` real closure | 0.4.0 | Real cross-plane closure |
+| v0.3 | Reliable execution | NeoTask 2.0 + lease/cancel/checkpoint/inventory | 0.4.0 | Safe convergence after failure |
+| v0.4 | Execution semantics/history | `neotask[flow]` + result/event/version | 0.4.0+ | Diagnosable, replayable |
+| v0.5 | Triggers/human/complex DAG | `neotask[flow]` + human signal | 0.5.0 | Alpha |
 | v1.0 | Productionization | Version compatibility matrix | 1.0.0 | GA |
 
-**NeoTask bridge design constraints**:
+**NeoTask integration design constraints**:
 
-- The adapter layer must be an independent optional package (recommended `neotask[neoflow]`) or a standalone bridge, without changing the NeoTask 1.x public API.
+- The adapter layer is the independent optional package `neotask[flow]`, without changing the NeoTask 1.x public API.
 - Only Shared Contracts HEPX-SC-INT-002 is permitted as the cross-plane protocol; the NeoTask 1.x `task.*` wire protocol is used internally in the execution plane only, mapped through an adapter.
 - The control plane owns Assignment/Lease/Fencing, global retry, and recovery decisions; NeoTask owns local execution, local retry, Checkpoint, and waiting signals. The two responsibilities must not overlap.
 - `task_id`, `attempt`, and `idempotency_key` must form a stable mapping; redelivery of the same Assignment must not produce a second side effect.
-- Cancel/pause/resume must carry `assignment_id` and `fencing_token`; NeoTask local pause is currently queue-level, and v0.3 needs task-level control or the bridge must declare it unsupported.
+- Cancel/pause/resume must carry `assignment_id` and `fencing_token`; task-level pause/resume is implemented in NeoTask 2.0.
 
-**Contract increments (suggested for 0.3.0)**:
+**Contract increments (landed in 0.3.0 / 0.4.0)**:
 
 - checkpoint reporting/acknowledgement and load request/response.
 - recovery request/decision/abort.
@@ -572,7 +547,7 @@ Even if implemented, RPC does not replace the event stream:
 
 ### 4.4 Contract boundaries
 
-- Message types, fields, and state enumerations follow Shared Contracts 0.3.0.
+- Message types, fields, and state enumerations follow Shared Contracts 0.4.0.
 - Redis key names, Stream names, and consumer group names are deployment and integration configuration; they are not written into the domain model and are not cross-service Schema.
 - When a contract is missing, pause implementation, submit a change proposal, and wait for a new version; do not privately extend fields.
 
@@ -878,7 +853,7 @@ Prefer database atomic capabilities over a single Leader:
 
 ## 9. Contracts and compatibility
 
-- The contract baseline is pinned to Shared Contracts 0.3.0; upgrades require separate evaluation and testing.
+- The contract baseline is pinned to Shared Contracts 0.4.0; upgrades require separate evaluation and testing.
 - Do not copy Schema, privately extend fields, or bind to Go/Python/Java types.
 - Message version upgrades use compatible fields and consumer canary; breaking changes go through a new contract version.
 - YAML Definition is NeoFlow's internal orchestration format, not a cross-service contract.
@@ -937,13 +912,13 @@ Regardless of how the version number advances, if the following four are not sat
 | D-19 | Worker version | In-flight runs pin taskType/worker versions; upgrades via drain + canary | Prevents execution plane upgrades breaking in-flight runs |
 | D-20 | Fair scheduling | Hierarchical queues + WFQ/DRF + quotas + priority aging | Determines starvation and interference under multi-tenancy |
 | D-21 | Identity and policy | OIDC/JWT + mTLS/SPIFFE + OPA/CEL, server-side enforcement | Determines the unified entry for zero trust, quotas, and recovery autonomy |
-| D-22 | NeoTask integration form | NeoTask optional adapter package or standalone bridge, without modifying the 1.x API | Determines v0.2.1 delivery boundary and maintenance cost |
+| D-22 | NeoTask integration form | NeoTask optional adapter package `neotask[flow]`, without modifying the 1.x API | Determines execution-plane integration boundary and maintenance cost |
 | D-23 | Cross-plane protocol | Shared Contracts only; NeoTask 1.x wire protocol internal only | Prevents a second control protocol |
 | D-24 | task_id/attempt mapping | Control plane generates a stable task_id, attempt is mapped to an idempotency key by the bridge | Prevents redelivery producing duplicate side effects |
 | D-25 | Local retry/Checkpoint ownership | Control plane handles global authorization and recovery; NeoTask handles local execution retry and checkpoint | Avoids two sets of retry/checkpoint overwriting each other |
 | D-26 | Control channel | Cancel/pause/resume carry assignment_id + fencing_token | Prevents old instructions affecting new authorizations |
 | D-27 | Cross-repository version gating | NeoFlow/NeoTask/Contracts versions pinned, CI runs real cross-repository tests | Prevents passing only under single-repository mocks |
-| D-28 | Contract gap handling | Release 0.3.0 increment first, then implement checkpoint/recovery/control capabilities | Prevents private field extension and version drift |
+| D-28 | Contract gap handling | Release contract increments first, then implement checkpoint/recovery/control/lease-renewal capabilities | Prevents private field extension and version drift |
 
 ## 12. Borrowing from mature products and feature trade-offs
 
@@ -971,8 +946,8 @@ Evaluation principle: borrow "production-proven capabilities", not product forms
 
 | Version | New capabilities |
 |---|---|
-| v0.2.1 | NeoTask optional adapter layer, assignment/task and progress/result mapping, real two-instance closure, cross-repository CI with pinned three-repository versions |
-| v0.3 | Sandbox policy pass-through and scheduling admission, fail-closed when no sandbox instance is available, execution proof validation and audit; Lease renewal/active expiry, cancel/pause control channel, contract 0.3.0 |
+| v0.2.1 (merged into v0.3) | NeoTask 2.0 `neotask[flow]` optional adapter layer, assignment/task and progress/result mapping, real two-instance closure, cross-repository CI with pinned three-repository versions |
+| v0.3 | Sandbox policy pass-through and scheduling admission, fail-closed when no sandbox instance is available, execution proof validation and audit (isolated runtime deferred); Lease renewal/active expiry, cancel/pause control channel, Recovery and manual closure, contract 0.4.0 |
 | v0.4 | Run input, node input/output, result persistence, Artifact references, run event history, persistent timers, Incident/DLQ replay, Worker/task versions, node result cache |
 | v0.5 | Conditional edges, `ANY_SUCCESS`/`N_OF_M`, dynamic fan-out, sub-workflows, synchronization primitives, Exit Handler; Cron/event/asset triggers, parameterized runs, scheduled pause, backfill; human task forms and message correlation; initial OpenAPI/CLI; OTel Trace baseline |
 | v0.9 | WFQ/DRF fair scheduling, hierarchical quotas, priority aging, isolation groups, GPU/VRAM resource model, admission and backpressure; OIDC/JWT, mTLS/SPIFFE, RBAC/ABAC, OPA/CEL; OpenTelemetry metrics/Trace, SLO; OpenAPI 3.1 and multi-language SDKs |
@@ -992,21 +967,21 @@ Evaluation principle: borrow "production-proven capabilities", not product forms
 
 ## 13. Relationship to existing documents
 
-- `internal/development-plan.md`: Existing task numbers and phase definitions for NF-000 ~ NF-240 remain stable; Phase 20 ~ Phase 25 (NF-185 ~ NF-252) are the 2026-12-05 addendum, and existing tasks are not renumbered. This file provides the version mapping.
-- `internal/orchestrator-evolution.md`: The earlier standalone orchestration service draft that treated "Redis as the sole state authority" has been superseded by this roadmap; Redis retains only the transport/cache role.
-- `internal/communication-protocol.md`: A deprecated Redis-specific draft, not a basis for implementation.
+- `docs/development-plan.md`: Task numbers and phase definitions for NF-000 ~ NF-252 remain stable; Phase 25 is the 2026-12-05 addendum, and existing tasks are not renumbered. This file provides the external version mapping.
+- `docs/compatibility-matrix.md`: NeoFlow × NeoTask × Shared Contracts compatibility matrix and release gate.
+- `docs/orchestrator-evolution.md`: The earlier standalone orchestration service draft that treated "Redis as the sole state authority" has been superseded by this roadmap; Redis retains only the transport/cache role.
 - [architecture.md](architecture.md): The layering and port principles remain in effect.
 - [database.md](database.md): PostgreSQL authoritative storage, Outbox, and concurrency control remain in effect.
 
 ## 14. Next steps
 
 1. Confirm the default decisions D-01 ~ D-28 in Section 11, especially the NeoTask integration form, cross-plane protocol, task_id/attempt mapping, and control channel.
-2. Freeze the v0.1 scope: contract baseline, PostgreSQL migrations and Repository, YAML v1alpha1 validation, basic DAG engine (test executor); the Transport port and minimal Redis Streams validation belong to v0.2.
+2. Complete the release closure of v0.3.0 and NeoTask 2.0.0 (version numbers, tags, and Releases are confirmed by the release process); keep the compatibility gate and cross-repo CI green before release.
 3. Establish the acceptance baseline per the four hard gates in Section 10.1; do not promote to 1.0 until they are satisfied.
-4. Prioritize starting v0.2.1: complete the minimal NeoTask bridge closure first, then move to v0.3 reliable execution; do not skip the real execution plane to build complex DAGs directly.
-5. Release Shared Contracts 0.3.0: complete checkpoint/recovery/control fencing/error-code/artifact references; NeoFlow and NeoTask upgrade the profile and Fixtures in sync.
-6. Add active Lease expiry scanning and the cancel/pause control channel in v0.3; Outbox retry and dead letter replay are already in place — add delivery metrics; in v0.4 add input/output, results, event history, timers, Incident, and Worker versions.
-7. Align Redis Streams key layout, consumer groups, heartbeats, execution versions, and joint debugging Fixtures with NeoTask; establish cross-repository CI with pinned three-repository versions.
+4. Move to v0.4: complete run input/output, result persistence, run event history, persistent timers, Incident/DLQ replay, and Worker/task version compatibility.
+5. Continue on the Shared Contracts 0.4.0 baseline: publish contract increments and the NeoTask profile before implementing either side; upgrade profiles and Fixtures in sync.
+6. Keep using pinned three-repository cross-repo CI, the six-node two-process DAG, and the six-scenario fault matrix as release gates; include new capabilities in acceptance.
+7. Advance the sandbox execution runtime as a companion component or a later version; keep `sandbox_policy` fail-closed in the meantime.
 8. Advance one task at a time per AGENTS.md; do not run multiple Phases in parallel.
 
 ---

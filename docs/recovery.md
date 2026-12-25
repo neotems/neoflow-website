@@ -100,7 +100,7 @@ Agent 在能力广告中声明 `replay_safety`：
 - 检查点引用（如有）
 - 决策、状态与时间
 
-人工处理可以通过重新触发恢复请求、取消运行或修复 Worker 后重新派发完成；控制面不提供“强制覆盖旧代际”的旁路。
+未完成 `MANUAL` 记录可通过恢复记录 API 查询，`REQUEUE` 撤销旧授权并派发新 Assignment/FencingToken，`ABORT` 按 fail-closed 终止运行并中止同运行内其他未完成人工恢复；重复相同动作幂等。控制面不提供“强制覆盖旧代际”的旁路。
 
 ## 8. 执行状态清单对账
 
@@ -122,12 +122,12 @@ Agent 在能力广告中声明 `replay_safety`：
 
 对账请求 ID 由 `assignment_id` 派生（`inventory-<assignment_id>`），重复清单不会重复创建授权或审计记录。终态与代际冲突通过 `ForceManual` 跳过自动重排，避免把已完成或可疑执行再跑一遍。
 
-当前控制面消费链路已实现，NeoTask 适配器尚未开始上报清单；真实联调前该能力由契约兼容 Worker 替身验证。
+NeoTask 2.0 的 `neotask[flow]` 已通过 `in:runtime.inventory` 上报执行状态清单，并在真实 NeoFlow 0.3 联调中确认消费与 ACK。
 
 ## 9. 当前边界
 
-- 已实现心跳失联、Lease 过期、执行失败、检查点与执行状态清单对账。
-- 真实 NeoTask 尚未上报 `execution-inventory`，跨仓闭环仍未完成。
+- 已实现心跳失联、Lease 过期、执行失败、检查点、执行状态清单对账与人工恢复 `REQUEUE`/`ABORT` 闭环。
+- NeoTask 2.0 已上报 `execution-inventory`，真实跨面联调、6 节点双进程 DAG 与 6 类故障矩阵通过。
 - 自动 `RETRY`（区别于 `REQUEUE`）尚未实现；当前安全重排统一使用 `REQUEUE`。
 - 事件缺口修复与运行重放属于后续版本，见[路线图](roadmap.md)。
 
@@ -137,6 +137,6 @@ Agent 在能力广告中声明 `replay_safety`：
 - 自动 `RETRY` 尚未实现，当前安全重排统一使用 `REQUEUE`。
 - 终态执行与代际冲突通过 `ForceManual` 跳过自动重排，避免把已完成或可疑执行再跑一遍。
 - 旧 Worker 恢复通信后，提交旧 `execution_id` 或旧 `fencing_token` 的结果会被拒绝。
-- 控制面不提供"强制覆盖旧代际"的旁路，人工处理通过重触发恢复请求、取消运行或修复 Worker 后重派完成。
+- 控制面不提供"强制覆盖旧代际"的旁路，人工处理通过恢复记录 API 以 `REQUEUE` 或 `ABORT` 完成。
 
 相关：[执行授权](execution-authorization.md)、[传输与消息](transport.md)、[运维手册](operations.md)。

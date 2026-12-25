@@ -30,8 +30,8 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 ## 2. 运行前提
 
 - Go 1.26+（仅构建需要，以 `go.mod` 为准）。
-- 公开契约仓库 `neotems/helpenx-community-contracts`（tag `v0.3.0`），克隆到同级目录 `../helpenx-community-contracts`，并保留 `schemas/` 与 `profiles/` 的相对结构。
-- 真实执行面接入需要 NeoFlow v0.2.1 的 NeoTask bridge（Phase 25）；当前仓库自带的端到端测试使用契约兼容 Worker 替身，不代表真实 NeoTask 已验证。
+- 公开契约仓库 `neotems/helpenx-community-contracts`（tag `v0.4.0`），克隆到同级目录 `../helpenx-community-contracts`，并保留 `schemas/` 与 `profiles/` 的相对结构。
+- 真实执行面接入使用 NeoTask 2.0 的可选子包 `neotask[flow]`（待正式发布；1.x 保持独立可用）；跨面消息固定 Shared Contracts 0.4.0。当前端到端链路使用 Redis Streams。
 - 默认加载 `neoflow` 消费者画像；如需加载全部 Schema，将 `NEOFLOW_CONTRACTS_PROFILE` 置空。
 - 可选：PostgreSQL。未配置 DSN 时进程可启动，但 `/readyz` 不包含数据库检查。
 
@@ -56,7 +56,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 
 - 多架构：`linux/amd64`、`linux/arm64`
 - 标签：`0.2.0`、`0.2`、`latest`、`sha-<commit>`（历史版本 `0.1.0` 仍可拉取）
-- `0.2.0` 镜像对应 2026-12-03 的发布内容；当前源码中的沙箱准入、节点优先级与执行进度将在下一版本镜像提供，源码运行不受影响
+- `0.2.0` 镜像对应 2026-12-03 的发布内容；当前源码的 v0.3.0 发布候选能力将在 `0.3.0` 镜像发布后提供，源码运行不受影响
 - 构建阶段：`golang:1.27-alpine`，在构建平台交叉编译，`CGO_ENABLED=0`、`-trimpath`、剥离符号
 - 运行阶段：`gcr.io/distroless/static-debian12:nonroot`，非 root 用户，仅包含二进制
 - 默认监听 `:8080`，默认契约目录 `/contracts/schemas`
@@ -73,7 +73,7 @@ docker pull ghcr.io/neopen/neoflow:0.2.0
 直接运行：
 
 ```bash
-git clone --branch v0.3.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
+git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
 docker run --rm -p 8080:8080 \
   -e NEOFLOW_CONTRACTS_DIR=/contracts/schemas \
   -e NEOFLOW_CONTRACTS_PROFILE=neoflow \
@@ -100,7 +100,7 @@ docker build -t ghcr.io/neopen/neoflow:dev .
 3. 同级目录存在 `helpenx-community-contracts`，或通过 `NEOFLOW_CONTRACTS_PATH` 指定路径。
 
 ```bash
-git clone --branch v0.3.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
+git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
 docker compose up -d
 ```
 
@@ -170,12 +170,11 @@ docker compose down -v    # 同时删除 PostgreSQL/Redis 数据，谨慎使用
 |---|---|---|
 | 无生产备份 | 不具备数据保护承诺 | Phase 17 |
 | 无认证与授权 | 依赖网关注入租户头，仅限内网/开发 | Phase 16 |
-| 无指标与追踪 | 排障依赖日志 | Phase 16 |
+| 无分布式追踪与状态审计日志 | 排障依赖日志与基础 Outbox 指标 | Phase 16 |
 | 单实例 | 无调度所有权与故障切换；Outbox 轮询不跨实例抢占 | Phase 15 |
-| 无 Lease 续租与运行中失联回收 | 长任务无法续租；Worker 失联后的恢复需人工或后续恢复能力 | v0.3 |
-| 重试范围有限 | 仅执行失败按 `max_attempts` 重试；拒绝、超时与恢复重放尚无统一策略 | v0.3 |
-| NeoTask 适配未完成 | NeoTask 1.x 尚无 assignment/lease 适配器；当前闭环由契约兼容 Worker 验证，不是真实跨面验收 | v0.2.1 Phase 25 |
-| 跨面契约缺口 | checkpoint、recovery、control fencing、artifact 引用与错误码未闭环 | 契约 0.3.0 + Phase 25 |
+| 沙箱执行面未包含在 0.3.0 | 沙箱策略当前 fail-closed；隔离运行时由伴随组件或后续版本提供 | 后续版本 / 伴随组件 |
+| NeoTask 2.0 包待发布 | 跨面执行面接入能力已实现并完成真实联调，正式发布前需使用发布分支 | NeoTask 2.0.0 |
+| 运行 I/O 与事件史未实现 | 当前启动运行不接受业务输入，结果只回写状态 | v0.4 |
 | 镜像依赖外部契约 | Compose 需挂载公开契约仓库 `helpenx-community-contracts` | 后续内置契约 |
 
 ## 注意事项与建议

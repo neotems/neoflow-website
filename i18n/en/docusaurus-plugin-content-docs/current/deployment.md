@@ -30,8 +30,8 @@ The artifact is a single static binary with no runtime dependencies.
 ## 2. Runtime Prerequisites
 
 - Go 1.26+ (build only; see `go.mod`).
-- The public contract repository `neotems/helpenx-community-contracts` (tag `v0.3.0`), cloned into the sibling directory `../helpenx-community-contracts`, preserving the relative structure of `schemas/` and `profiles/`.
-- Real execution-plane integration requires the NeoTask bridge from NeoFlow v0.2.1 (Phase 25); the end-to-end tests shipped with this repository use a contract-compatible Worker stand-in and do not represent validated real NeoTask.
+- The public contract repository `neotems/helpenx-community-contracts` (tag `v0.4.0`), cloned into the sibling directory `../helpenx-community-contracts`, preserving the relative structure of `schemas/` and `profiles/`.
+- Real execution-plane integration uses NeoTask 2.0's optional `neotask[flow]` subpackage (pending release; 1.x remains independently usable); cross-plane messages are pinned to Shared Contracts 0.4.0. The current end-to-end path uses Redis Streams.
 - The `neoflow` consumer profile is loaded by default; to load all Schemas, leave `NEOFLOW_CONTRACTS_PROFILE` empty.
 - Optional: PostgreSQL. Without a DSN the process still starts, but `/readyz` does not include the database check.
 
@@ -56,7 +56,7 @@ Images are published to the public GHCR: `ghcr.io/neopen/neoflow`.
 
 - Multi-arch: `linux/amd64`, `linux/arm64`
 - Tags: `0.2.0`, `0.2`, `latest`, `sha-<commit>` (the historical `0.1.0` remains pullable)
-- The `0.2.0` image corresponds to the release content of 2026-12-03; sandbox admission, node priority, and execution progress in the current source will be provided in the next image version, and running from source is unaffected
+- The `0.2.0` image corresponds to the release content of 2026-12-03; the current source's v0.3.0 release-candidate capabilities will be provided in the `0.3.0` image once released, and running from source is unaffected
 - Build stage: `golang:1.27-alpine`, cross-compiled on the build platform with `CGO_ENABLED=0`, `-trimpath`, and symbols stripped
 - Runtime stage: `gcr.io/distroless/static-debian12:nonroot`, non-root user, binary only
 - Listens on `:8080` by default; default contract directory `/contracts/schemas`
@@ -73,7 +73,7 @@ docker pull ghcr.io/neopen/neoflow:0.2.0
 Direct run:
 
 ```bash
-git clone --branch v0.3.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
+git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
 docker run --rm -p 8080:8080 \
   -e NEOFLOW_CONTRACTS_DIR=/contracts/schemas \
   -e NEOFLOW_CONTRACTS_PROFILE=neoflow \
@@ -100,7 +100,7 @@ Prerequisites:
 3. `helpenx-community-contracts` exists in the sibling directory, or its path is specified through `NEOFLOW_CONTRACTS_PATH`.
 
 ```bash
-git clone --branch v0.3.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
+git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
 docker compose up -d
 ```
 
@@ -170,12 +170,11 @@ The container orchestrator must guarantee a termination grace period longer than
 |---|---|---|
 | No production backup | No data protection commitment | Phase 17 |
 | No authentication or authorization | Relies on gateway-injected tenant headers; internal network/development only | Phase 16 |
-| No metrics or tracing | Troubleshooting relies on logs | Phase 16 |
+| No distributed tracing or state audit log | Troubleshooting relies on logs and basic Outbox metrics | Phase 16 |
 | Single instance | No scheduling ownership or failover; Outbox polling does not preempt across instances | Phase 15 |
-| No Lease renewal or in-flight unreachable reclamation | Long-running tasks cannot renew leases; recovery after a Worker becomes unreachable requires manual intervention or future recovery capability | v0.3 |
-| Limited retry scope | Only execution failures retry per `max_attempts`; rejection, timeout, and recovery replay have no unified policy yet | v0.3 |
-| NeoTask adaptation incomplete | NeoTask 1.x has no assignment/lease adapter; the current loop is verified by a contract-compatible Worker, not real cross-plane acceptance | v0.2.1 Phase 25 |
-| Cross-plane contract gaps | checkpoint, recovery, control fencing, artifact references, and error codes are not closed-loop | Contracts 0.3.0 + Phase 25 |
+| Sandbox execution runtime not included in 0.3.0 | Sandbox policies currently fail closed; the isolated runtime is provided by a companion component or a later version | Later version / companion component |
+| NeoTask 2.0 package pending release | Cross-plane execution integration is implemented and passed real integration; use the release branch before the formal release | NeoTask 2.0.0 |
+| Run I/O and event history not implemented | Runs currently accept no business input, and results only write back status | v0.4 |
 | Image depends on external contracts | Compose must mount the public contract repository `helpenx-community-contracts` | Bundle contracts later |
 
 ## Notes and Recommendations

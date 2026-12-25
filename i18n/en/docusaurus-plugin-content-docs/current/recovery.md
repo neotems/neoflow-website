@@ -100,7 +100,7 @@ A `MANUAL` decision retains a Recovery Record containing:
 - Checkpoint reference (if any)
 - Decision, status, and timestamp
 
-Manual handling can be completed by re-triggering the recovery request, cancelling the run, or fixing the Worker and re-dispatching; the control plane provides no bypass to "force overwrite an old generation".
+Open `MANUAL` records can be inspected through the recovery API and closed with `REQUEUE` (revoke the old authorization and dispatch a new Assignment/FencingToken) or `ABORT` (fail-closed run termination and abort other open manual recoveries in the same run); repeating the same action is idempotent. The control plane provides no bypass to "force overwrite an old generation".
 
 ## 8. Execution state inventory reconciliation
 
@@ -122,12 +122,12 @@ The control plane compares each entry:
 
 The reconciliation request ID is derived from `assignment_id` (`inventory-<assignment_id>`), so repeated inventories do not create duplicate authorizations or audit records. Terminal states and generation conflicts use `ForceManual` to skip automatic requeue, avoiding running a completed or suspicious execution again.
 
-The control plane consumption path is currently implemented, but the NeoTask adapter does not yet report inventories; before real integration, this capability is validated with a contract-compatible Worker stub.
+NeoTask 2.0 `neotask[flow]` reports execution inventory through `in:runtime.inventory`, and real NeoFlow 0.3 integration verified consumption and ACK.
 
 ## 9. Current boundaries
 
-- Heartbeat loss, Lease expiry, execution failure, checkpoint, and execution state inventory reconciliation are implemented.
-- The real NeoTask does not yet report `execution-inventory`; the cross-repository loop is still incomplete.
+- Heartbeat loss, Lease expiry, execution failure, checkpoint, execution state inventory reconciliation, and manual recovery `REQUEUE`/`ABORT` closure are implemented.
+- NeoTask 2.0 reports `execution-inventory`; real cross-plane integration, the six-node two-process DAG, and the six-scenario fault matrix passed.
 - Automatic `RETRY` (distinct from `REQUEUE`) is not yet implemented; safe requeue currently uses `REQUEUE` uniformly.
 - Event gap repair and run replay are planned for later versions; see the [roadmap](roadmap.md).
 
@@ -137,6 +137,6 @@ The control plane consumption path is currently implemented, but the NeoTask ada
 - Automatic `RETRY` is not yet implemented; safe requeue currently uses `REQUEUE` uniformly.
 - Terminal executions and generation conflicts use `ForceManual` to skip automatic requeue, avoiding running a completed or suspicious execution again.
 - After the old Worker reconnects, results submitted with an old `execution_id` or old `fencing_token` are rejected.
-- The control plane provides no bypass to "force overwrite an old generation"; manual handling is completed by re-triggering the recovery request, cancelling the run, or fixing the Worker and re-dispatching.
+- The control plane provides no bypass to "force overwrite an old generation"; manual handling is completed through the recovery API with `REQUEUE` or `ABORT`.
 
 Related: [Execution authorization](execution-authorization.md), [Transport and messaging](transport.md), [Operations manual](operations.md).

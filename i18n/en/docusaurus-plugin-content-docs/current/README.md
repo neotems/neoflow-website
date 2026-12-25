@@ -18,7 +18,7 @@ If you are trying to answer the following questions, this documentation is the e
 - How do you start, validate, deploy, and troubleshoot NeoFlow locally?
 
 :::info Current status
-Control-plane capabilities have advanced to v0.3: definition management, scheduling, leases, timeouts, the control channel, checkpoints, recovery decisions, heartbeat reconciliation, execution state inventory reconciliation, Outbox dead letters, and basic metrics are all available. **NeoTask 1.x has not yet integrated the NeoFlow consumer/reporter, so the real execution-plane loop still relies on validation with a contract-compatible Worker stand-in**; run inputs/outputs, event history, and Incident handling are planned for later versions.
+The control plane is at the v0.3.0 release-candidate stage: definition management, DAG scheduling, leases and fencing, timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and basic metrics are all available. **NeoTask 2.0's `neotask[flow]` execution-plane integration is implemented and has passed five real integration cases with NeoFlow 0.3, a six-node two-process DAG cross-repository CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0 package awaits release, while NeoTask 1.x remains independently usable**. The sandbox execution runtime is deferred to a later version or companion component and sandbox policies currently fail closed; run inputs/outputs, event history, and Incident handling are planned for v0.4.
 :::
 
 ## 30-Second Overview
@@ -43,8 +43,9 @@ Control-plane capabilities have advanced to v0.3: definition management, schedul
 | Execution timeout and retry | Delivered | Node timeout, maximum attempts, backoff re-queue, no timing while paused | [Execution Authorization](execution-authorization.md) |
 | Cancel/pause/resume | Delivered | Control commands carry fencing; reject, fail, or fail-closed on timeout | [Execution Authorization](execution-authorization.md) |
 | Checkpoints | Delivered | Reference reporting/acknowledgement, generation and monotonic sequence validation, recovery context delivered on re-queue | [Recovery and Reconciliation](recovery.md) |
-| Failure recovery | Delivered (control plane) | Heartbeat expiry reconciliation, ReplaySafety evaluation, automatic re-queue/manual/abort | [Recovery and Reconciliation](recovery.md) |
-| Sandbox and execution proof | Delivered (control plane) | Trust level, sandbox policy admission, fail-closed for incapable instances, proof validation | [Sandbox and Proof](sandbox.md) |
+| Failure recovery | Delivered | Heartbeat/Lease expiry reconciliation, ReplaySafety evaluation, automatic re-queue, and manual closure of `MANUAL` records with `REQUEUE`/`ABORT` | [Recovery and Reconciliation](recovery.md) |
+| NeoTask 2.0 cross-plane execution integration | Implemented (pending release) | `neotask[flow]` four ports, Redis Streams and HTTPS Webhook adapters, multi-target outbound, task-level pause/resume; real integration, cross-repo CI, and fault matrix passed | [Transport and Messaging](transport.md) |
+| Sandbox and execution proof | Delivered (control plane) | Trust level, sandbox policy admission, fail-closed for incapable instances, proof validation; the sandbox runtime is provided by a companion component or later version | [Sandbox and Proof](sandbox.md) |
 | Outbox / dead letters / metrics | Delivered | Backoff retry, dead-letter query/replay CLI, `/metrics` delivery counters | [Operations Guide](operations.md) |
 | Run inputs/outputs and event history | Planned | v0.4 completes the data foundation and diagnosability | [Roadmap](roadmap.md) |
 | Execution state inventory reconciliation | Delivered (control plane) | After instance recovery, report in-flight/unacknowledged terminal states; missing authorizations are re-queued per ReplaySafety; terminal/generation conflicts go to manual handling | [Recovery and Reconciliation](recovery.md) |
@@ -98,17 +99,19 @@ Then check `http://localhost:8080/healthz`, `/readyz`, and `/metrics`. For compl
 
 ## Contracts and Versions
 
-- Contract baseline: HelpenX Shared Contracts `0.3.0` (the Unreleased `0.3.1` increment is already consumed in the source code).
+- Contract baseline: HelpenX Shared Contracts `0.4.0` (released).
+- Current control plane: NeoFlow `0.3.x` (0.3.0 release candidate); execution plane: NeoTask `2.0.x` `neotask[flow]` (pending release; 1.x remains independently usable).
+- End-to-end transport: Redis Streams; NeoTask also provides HTTPS Webhook adapters for a compatible receiver (NeoFlow currently has no Webhook ingress endpoint).
 - NeoFlow ↔ NeoTask execution interface: `HEPX-SC-INT-002`, maintained by the authoritative contract repository.
 - All cross-service messages must pass JSON Schema validation; when a field is missing, change the contract first instead of privately extending the channel in code.
 - Current version boundaries and exit criteria are governed by the [Roadmap](roadmap.md); do not infer production readiness from the capability table in this document.
 
 ## Content Not Published on the Website
 
-The `docs/internal/` directory in the repository holds implementation plans, historical drafts, and deprecated protocols. This content is excluded from the website build so that internal schedules or historical designs are not mistaken for external commitments:
+The `docs/` directory of the NeoFlow repository holds implementation plans, historical drafts, and the compatibility matrix; this content is excluded from the website build so that internal schedules or historical designs are not mistaken for external commitments:
 
-- `internal/development-plan.md`: NF task numbering and phase breakdown.
-- `internal/orchestrator-evolution.md`: early draft of the Redis-based state design.
-- `internal/communication-protocol.md`: deprecated Redis-specific communication protocol.
+- `docs/development-plan.md`: NF task numbering, phase breakdown, and implementation records.
+- `docs/compatibility-matrix.md`: NeoFlow × NeoTask × Shared Contracts compatibility matrix.
+- `docs/orchestrator-evolution.md`: early draft of the Redis-based state design.
 
 The current implementation and version evolution are governed solely by this index, the [Roadmap](roadmap.md), and [Architecture](architecture.md).

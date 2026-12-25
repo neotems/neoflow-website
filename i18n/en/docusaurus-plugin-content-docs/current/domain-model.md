@@ -6,7 +6,7 @@ description: NeoFlow identifiers, aggregate boundaries, domain events, and error
 # Domain Model
 
 **Version**: v1.0  
-**Contract baseline**: HelpenX Shared Contracts 0.3.0
+**Contract baseline**: HelpenX Shared Contracts 0.4.0
 
 Cross-service fields follow Shared Contracts. This document describes NeoFlow's internal model and boundaries and does not duplicate the schema.
 

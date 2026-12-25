@@ -6,7 +6,7 @@ description: NeoFlow 标识符、聚合边界、领域事件与错误语义。
 # 领域模型
 
 **版本**：v1.0  
-**契约基线**：HelpenX Shared Contracts 0.3.0
+**契约基线**：HelpenX Shared Contracts 0.4.0
 
 跨服务字段以 Shared Contracts 为准，本文描述 NeoFlow 内部模型与边界，不复制 Schema。
 

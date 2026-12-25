@@ -21,7 +21,7 @@ Goal of this page: start NeoFlow locally, validate a definition, create a run, a
 | Docker | Docker Compose runnable; can be skipped when using a local database only |
 | PostgreSQL | 15+, schema migration required |
 | Redis | 7+, with Streams enabled |
-| Shared Contracts | Read from `../helpenx-community-contracts/schemas` by default; can also be specified with `NEOFLOW_CONTRACTS_DIR` |
+| Shared Contracts | `v0.4.0`; read from `../helpenx-community-contracts/schemas` by default, or specify with `NEOFLOW_CONTRACTS_DIR` |
 
 ## 2. Start Dependencies
 
@@ -136,7 +136,7 @@ curl -s -X POST http://localhost:8080/v1/workflows/<workflow_id>/runs \
   -H 'X-NeoFlow-Tenant-ID: tenant-1'
 ```
 
-The entry node in the run view starts as `READY`. When no Worker is registered the scheduler does not dispatch, which is expected behavior; `execution.assign` is only produced after a contract-compatible Worker registers. See [HTTP API](api.md) for the run lifecycle and state fields.
+The entry node in the run view starts as `READY`. When no Worker is registered the scheduler does not dispatch, which is expected behavior; `execution.assign` is only produced after NeoTask 2.0 `neotask[flow]` or a contract-compatible Worker registers. See [HTTP API](api.md) for the run lifecycle and state fields.
 
 ## 8. Optional: Outbox Dead Letters
 
@@ -163,7 +163,7 @@ Replay resets the attempt count and makes the message immediately due; repeated 
 
 - Startup does not migrate automatically; you must run `migrate` first.
 - Configuring Redis without a DSN fails startup with `redis transport requires a database dsn`.
-- When no Worker is registered, the scheduler not dispatching is expected behavior; `execution.assign` is only produced after a contract-compatible Worker registers.
+- When no Worker is registered, the scheduler not dispatching is expected behavior; `execution.assign` is only produced after NeoTask 2.0 `neotask[flow]` or a contract-compatible Worker registers.
 - On a `422` when creating a definition, run `validate` and inspect the stable `code`; a `409` on starting a run means an active run already exists or the state does not allow it.
 
 For more runtime failures and background loops, see the [Operations Guide](operations.md).

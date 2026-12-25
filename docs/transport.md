@@ -5,9 +5,9 @@ description: NeoFlow Transport 端口、Redis Streams 布局、消费语义、�
 
 # 传输层
 
-**版本**：v1.1  
-**状态**：NeoFlow 侧 Redis Streams 适配器已实现；NeoTask 1.x 尚无 NeoFlow consumer/reporter，当前跨面闭环由契约兼容 Worker 替身验证。真实 NeoTask 接入归 v0.2.1 Phase 25。
-**契约基线**：HelpenX Shared Contracts 0.3.0  
+**版本**：v1.2  
+**状态**：NeoFlow 侧 Redis Streams 适配器已实现；NeoTask 2.0 的 `neotask[flow]` 提供四端口与 Redis Streams / HTTPS Webhook 适配器，并已通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵。当前端到端链路使用 Redis Streams；HTTP Webhook 适配器需要兼容接收端，NeoFlow 暂无 Webhook 接收端点。
+**契约基线**：HelpenX Shared Contracts 0.4.0  
 **执行接口**：HEPX-SC-INT-002
 
 ## 使用场景
@@ -88,11 +88,11 @@ Stream 条目字段：
 
 ## 5. 注册与心跳流程
 
-注册与心跳由执行面适配器发送；NeoTask 1.x 原生 NodeManager 的 Redis hash 格式不兼容此协议，必须经 v0.2.1 bridge 转换。
+注册与心跳由执行面适配器发送；NeoTask 2.0 `neotask[flow]` 通过 Redis Streams 适配器接入此协议，NeoTask 1.x 不接入控制面（其本地 `task.*` 线协议不等同于 Shared Contracts）。
 
 ```mermaid
 sequenceDiagram
-    participant NT as NeoTask bridge
+    participant NT as NeoTask 2.0 neotask[flow]
     participant R as Redis Streams
     participant NF as NeoFlow
     NT->>R: XADD in:runtime.register
@@ -135,14 +135,15 @@ sequenceDiagram
 
 ## 8. 跨面接入与当前未覆盖
 
-- **NeoTask 接入未完成**：NeoTask 1.x 只有本地 TaskPool/EventBus，没有 NeoFlow consumer/reporter；其 `task.*` 线协议不等同于 Shared Contracts。v0.2.1 需新增 TaskConsumer/EventReporter 或独立 bridge，并做 assignment/task/event 映射。
+- **NeoTask 接入已完成**：NeoTask 2.0 通过可选子包 `neotask[flow]` 提供任务入站、事件出站、实例注册与执行协调四端口，并以 Redis Streams 与 HTTPS Webhook 适配器接入 Shared Contracts；NeoTask 1.x 保持独立任务队列，不接入控制面。
+- **HTTPS Webhook**：NeoTask 2.0 提供 `WebhookEventSink` / `WebhookInstanceRegistry` 出站适配器（TLS 校验、防 SSRF、凭证不入载荷）；NeoFlow 目前没有 Webhook 接收端点，端到端部署使用 Redis Streams，接入 Webhook 需要自定义兼容接收端。
 - **Capability Advertisement 独立消息**：契约消息目录尚无对应 message type，暂不实现。
-- **Lease 续租**：`in:execution.lease.renewal` 校验 lease、assignment、FencingToken 与 Worker；批准后按最大续期窗口延长 Lease，`renewal_id` 幂等，响应 `execution.lease.renew` 定向回执。契约请求消息类型目前位于 Unreleased，NeoFlow 与本地 Community 视图已同步。
+- **Lease 续租**：`in:execution.lease.renewal` 校验 lease、assignment、FencingToken 与 Worker；批准后按最大续期窗口延长 Lease，`renewal_id` 幂等，响应 `execution.lease.renew` 定向回执。契约请求消息类型已随 Shared Contracts 0.4.0 发布。
 - **取消/暂停/恢复控制通道**：CANCEL/PAUSE/RESUME 指令携带 `apply_deadline_at`；ACK/结果写入 control_requests。PAUSE/RESUME 被拒绝、失败或超过生效截止时，控制面按 fail-closed 终止运行，避免停留在 PAUSING/RUNNING 不一致状态；PAUSE 结果完成后运行进入 PAUSED。
-- **Checkpoint 上报/确认**：`in:execution.checkpoint` 消费检查点引用，校验授权代际、租约、运行代际与单调序号；确认经 Outbox 定向回执，重复上报返回相同结论。稳定拒绝码：`EXECUTION_MISMATCH`、`FENCING_TOKEN_MISMATCH`、`ASSIGNMENT_NOT_ACTIVE`、`LEASE_EXPIRED`、`EXECUTION_NOT_RUNNING`、`CHECKPOINT_CONFLICT`、`CHECKPOINT_STALE`。重排派发的 `task.recovery_context` 携带最近检查点引用。
-- **Recovery 请求/决策**：`in:execution.recovery` 记录恢复请求、ReplaySafety 与审计记录；终态执行返回 `ABORT`；Agent 声明 `SAFE`、尝试次数未耗尽且存在可用 Worker 时撤销旧授权、退回 READY 并创建新 Assignment/FencingToken，返回携带新代际的 `REQUEUE`，否则安全转 `MANUAL`，决策经 Outbox 定向下发。恢复上下文加载待补。
+- **Checkpoint 上报/确认**：`in:execution.checkpoint` 消费检查点引用，校验授权代际、租约、运行代际与单调序号并管理 ACTIVE/SUPERSEDED/EXPIRED 生命周期；确认经 Outbox 定向回执，重复上报返回相同结论。稳定拒绝码：`EXECUTION_MISMATCH`、`FENCING_TOKEN_MISMATCH`、`ASSIGNMENT_NOT_ACTIVE`、`LEASE_EXPIRED`、`EXECUTION_NOT_RUNNING`、`CHECKPOINT_CONFLICT`、`CHECKPOINT_STALE`。重排派发的 `task.recovery_context` 携带最近 ACTIVE 检查点引用。
+- **Recovery 请求/决策**：`in:execution.recovery` 记录恢复请求、ReplaySafety 与审计记录；终态执行返回 `ABORT`；Agent 声明 `SAFE`、尝试次数未耗尽且存在可用 Worker 时撤销旧授权、退回 READY 并创建新 Assignment/FencingToken，返回携带新代际的 `REQUEUE`，否则安全转 `MANUAL`，决策经 Outbox 定向下发。未完成的 `MANUAL` 记录可通过恢复记录查询与闭环接口以 `REQUEUE` 或 `ABORT` 人工处理。
 - **心跳超时对账**：Worker 心跳过期后标记 `UNAVAILABLE`，并对其已接受授权逐条发起 `WORKER_UNREACHABLE` 恢复决策；SAFE 且存在可用 Worker 时自动重排，其余转人工。请求标识由授权派生，重复对账复用既有记录。
-- **执行状态清单对账**：消费 `in:runtime.inventory`，将 Worker 本地在途/未确认终态执行与活动授权比对。清单缺失的授权按 ReplaySafety 重排或转人工；终态或代际冲突只转人工，不自动重放。
+- **执行状态清单对账**：消费 `in:runtime.inventory`，将 Worker 本地在途/未确认终态执行与活动授权比对。清单缺失的授权按 ReplaySafety 重排或转人工；终态、代际或检查点冲突只转人工，不自动重放。NeoTask 2.0 已上报清单并通过真实联调。
 - **实例健康**：心跳过期后实例被标记为 `UNAVAILABLE` 并停止新派发；重新注册并上报新心跳后恢复。活动授权的清理仍由 Lease 过期扫描负责。
 - **Worker/Task 版本**：心跳和结果尚无 worker_version/task_type_version；v0.4。
 - **Outbox Dispatcher**：当前单控制面轮询投递；多实例抢占需增加行级锁定或所有权租约。
