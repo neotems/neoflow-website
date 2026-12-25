@@ -104,8 +104,8 @@ const config: Config = {
             },
             
 			{label: '技术博客', href: 'https://pengline.cn'},
-            {label: '社区', href: 'https://github.com/neopen/neoflow/discussions'},
             {label: '更新日志', href: 'https://github.com/neopen/neoflow/releases'},
+            {label: '社区', href: 'https://github.com/neopen/neoflow/discussions'},
           ],
         },
         {type: 'localeDropdown', position: 'right'},
