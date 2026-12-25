@@ -54,7 +54,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 镜像同时发布到公开的 GHCR 与 Docker Hub：
 
 - GHCR：`ghcr.io/neopen/neoflow`
-- Docker Hub：`docker.io/<namespace>/neoflow`（命名空间由发布工作流的 `DOCKERHUB_NAMESPACE` 变量或 `DOCKERHUB_USERNAME` Secret 决定）
+- Docker Hub：`docker.io/neotems/neoflow`（固定组织 `neotems`）
 
 镜像属性：
 
@@ -71,7 +71,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 ```bash
 docker pull ghcr.io/neopen/neoflow:0.3.1
 # 或 Docker Hub
-docker pull docker.io/<namespace>/neoflow:0.3.1
+docker pull docker.io/neotems/neoflow:0.3.1
 ```
 
 > GHCR 包可见性为公开，GitHub 不支持将公开包改回私有（只能删除后重新发布）。不要切换为私有可见性。
@@ -167,10 +167,10 @@ docker compose down -v    # 同时删除 PostgreSQL/Redis 数据，谨慎使用
 - 合入 `main` 后，release-please 根据 Conventional Commits 创建或更新 release PR。
 - 合并 release PR 会创建 `vX.Y.Z` Tag 与 GitHub Release。
 - Release 发布后触发 `.github/workflows/release.yml`，由 GoReleaser 构建 linux / darwin / windows × amd64 / arm64，输出 tar.gz（Windows 为 zip）与 `checksums.txt`，并附加到已有 Release，保留 release-please 生成的发布说明。
-- 同一个 Release 也会触发 `.github/workflows/publish-image.yml`，构建一次多架构镜像并同时推送到 GHCR（`ghcr.io/neopen/neoflow`）与 Docker Hub（`docker.io/<namespace>/neoflow`），支持 `linux/amd64` 与 `linux/arm64`，标签为 `X.Y.Z`、`X.Y`、`latest` 与 `sha-<commit>`。
+- 同一个 Release 也会触发 `.github/workflows/publish-image.yml`，构建一次多架构镜像并同时推送到 GHCR（`ghcr.io/neopen/neoflow`）与 Docker Hub（`docker.io/neotems/neoflow`），支持 `linux/amd64` 与 `linux/arm64`，标签为 `X.Y.Z`、`X.Y`、`latest` 与 `sha-<commit>`。
 - GHCR 包为公开包，支持匿名拉取；GitHub 不支持公开包改回私有。
 - 需要回放某个 Tag 时，手动运行 Release 工作流并填写已有 Tag；镜像回放使用 `gh workflow run publish-image.yml -f tag=vX.Y.Z -f latest=false`。
-- 发布前确保 CI 全绿。仓库需配置 [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets) 中列出的 Secrets：`RELEASE_PLEASE_TOKEN`、`DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`；可选变量 `DOCKERHUB_NAMESPACE`。CI 下载公开契约 Release 并校验内嵌契约包一致性，无需私有 token。
+- 发布前确保 CI 全绿。仓库需配置 [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets) 中列出的 Secrets：`RELEASE_PLEASE_TOKEN`、`DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`；Docker Hub 凭据需具备 `neotems` 组织的推送权限，无需 `DOCKERHUB_NAMESPACE`。CI 下载公开契约 Release 并校验内嵌契约包一致性，无需私有 token。
 
 ## 8. 当前限制
 
