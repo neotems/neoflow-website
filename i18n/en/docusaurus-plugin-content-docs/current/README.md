@@ -53,7 +53,7 @@ The control plane has released v0.3.0, with v0.3.1 as the current patch release 
 
 ## Quick Start
 
-Bring up PostgreSQL, Redis, and the control plane on your machine in 5 minutes:
+Bring up PostgreSQL, Redis, and the control plane on your machine in 5 minutes. You can also pull the prebuilt image directly: `docker pull neotems/neoflow:latest` or `docker pull ghcr.io/neopen/neoflow:latest`.
 
 ```bash
 docker compose up -d postgres redis

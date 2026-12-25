@@ -53,7 +53,7 @@ NeoFlow 是 HelpenX 的分布式工作流控制面，用 Go 实现。它负责 W
 
 ## 快速开始
 
-5 分钟在本机拉起 PostgreSQL、Redis 与控制面：
+5 分钟在本机拉起 PostgreSQL、Redis 与控制面。也可直接拉取预构建镜像：`docker pull neotems/neoflow:latest` 或 `docker pull ghcr.io/neopen/neoflow:latest`。
 
 ```bash
 docker compose up -d postgres redis

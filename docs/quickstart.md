@@ -25,6 +25,14 @@ description: 从零启动 NeoFlow 控制面：环境变量、Compose/本地运�
 
 ## 2. 启动依赖
 
+直接拉取预构建镜像（Docker Hub 与 GHCR 任选其一）：
+
+```bash
+docker pull neotems/neoflow:latest
+# 或
+docker pull ghcr.io/neopen/neoflow:latest
+```
+
 在仓库根目录执行：
 
 ```bash

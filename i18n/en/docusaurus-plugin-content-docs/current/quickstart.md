@@ -25,6 +25,14 @@ Goal of this page: start NeoFlow locally, validate a definition, create a run, a
 
 ## 2. Start Dependencies
 
+Pull the prebuilt image from either Docker Hub or GHCR:
+
+```bash
+docker pull neotems/neoflow:latest
+# or
+docker pull ghcr.io/neopen/neoflow:latest
+```
+
 Run from the repository root:
 
 ```bash

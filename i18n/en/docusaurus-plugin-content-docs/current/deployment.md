@@ -69,17 +69,19 @@ Image properties:
 Public packages support anonymous pulls without login:
 
 ```bash
-docker pull ghcr.io/neopen/neoflow:0.3.1
-# or Docker Hub
-docker pull docker.io/neotems/neoflow:0.3.1
+docker pull neotems/neoflow:latest
+# or
+docker pull ghcr.io/neopen/neoflow:latest
 ```
+
+Pin a specific version (for example `neotems/neoflow:0.3.1`) or digest in production.
 
 > GHCR package visibility is public; GitHub does not support changing a public package back to private (you can only delete and republish it). Do not switch to private visibility.
 
 Direct run (no contract repository checkout or directory mount required):
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/neopen/neoflow:0.3.1
+docker run --rm -p 8080:8080 neotems/neoflow:latest
 ```
 
 Mount an external directory only when overriding the embedded contracts:
@@ -88,7 +90,7 @@ Mount an external directory only when overriding the embedded contracts:
 docker run --rm -p 8080:8080 \
   -e NEOFLOW_CONTRACTS_DIR=/contracts/schemas \
   -v "$PWD/helpenx-community-contracts:/contracts:ro" \
-  ghcr.io/neopen/neoflow:0.3.1
+  neotems/neoflow:latest
 ```
 
 Local build:

@@ -69,17 +69,19 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 公开包支持匿名拉取，无需登录：
 
 ```bash
-docker pull ghcr.io/neopen/neoflow:0.3.1
-# 或 Docker Hub
-docker pull docker.io/neotems/neoflow:0.3.1
+docker pull neotems/neoflow:latest
+# 或
+docker pull ghcr.io/neopen/neoflow:latest
 ```
+
+生产环境建议固定到具体版本（如 `neotems/neoflow:0.3.1`）或 digest。
 
 > GHCR 包可见性为公开，GitHub 不支持将公开包改回私有（只能删除后重新发布）。不要切换为私有可见性。
 
 直接运行（无需克隆契约仓库或挂载目录）：
 
 ```bash
-docker run --rm -p 8080:8080 ghcr.io/neopen/neoflow:0.3.1
+docker run --rm -p 8080:8080 neotems/neoflow:latest
 ```
 
 仅在需要覆盖内置契约时挂载外部目录：
@@ -88,7 +90,7 @@ docker run --rm -p 8080:8080 ghcr.io/neopen/neoflow:0.3.1
 docker run --rm -p 8080:8080 \
   -e NEOFLOW_CONTRACTS_DIR=/contracts/schemas \
   -v "$PWD/helpenx-community-contracts:/contracts:ro" \
-  ghcr.io/neopen/neoflow:0.3.1
+  neotems/neoflow:latest
 ```
 
 本地构建：
