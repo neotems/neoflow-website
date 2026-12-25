@@ -21,7 +21,7 @@ description: 从零启动 NeoFlow 控制面：环境变量、Compose/本地运�
 | Docker | 可运行 Docker Compose；仅用本地数据库时可跳过 |
 | PostgreSQL | 15+，需要迁移表结构 |
 | Redis | 7+，启用 Streams |
-| Shared Contracts | `v0.4.0` 已内嵌（NeoFlow 画像 92 Schema）；设置 `NEOFLOW_CONTRACTS_DIR` 可覆盖外部目录 |
+| Shared Contracts | [`v0.4.0`](https://contracts.helpenx.com/) 已内嵌（NeoFlow 画像 92 Schema）；设置 `NEOFLOW_CONTRACTS_DIR` 可覆盖外部目录 |
 
 ## 2. 启动依赖
 

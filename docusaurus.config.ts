@@ -100,7 +100,7 @@ const config: Config = {
             {label: 'NeoTask SDK', href: 'https://task.helpenx.com/'},
             {
               label: 'Shared Contracts',
-              href: 'https://github.com/neotems/helpenx-community-contracts',
+              href: 'https://contracts.helpenx.com/',
             },
             
 			{label: '技术博客', href: 'https://pengline.cn'},
@@ -145,7 +145,7 @@ const config: Config = {
           items: [
             {label: '官网', href: 'https://helpenx.com/'},
             {label: 'NeoTask', href: 'https://github.com/neopen/neotask'},
-            {label: 'Shared Contracts', href: 'https://github.com/neopen/helpenx-shared-contracts'},
+            {label: 'Shared Contracts', href: 'https://contracts.helpenx.com/'},
           ],
         },
       ],

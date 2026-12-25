@@ -21,7 +21,7 @@ Goal of this page: start NeoFlow locally, validate a definition, create a run, a
 | Docker | Docker Compose runnable; can be skipped when using a local database only |
 | PostgreSQL | 15+, schema migration required |
 | Redis | 7+, with Streams enabled |
-| Shared Contracts | `v0.4.0` embedded (NeoFlow profile, 92 Schemas); set `NEOFLOW_CONTRACTS_DIR` to override with an external directory |
+| Shared Contracts | [`v0.4.0`](https://contracts.helpenx.com/) embedded (NeoFlow profile, 92 Schemas); set `NEOFLOW_CONTRACTS_DIR` to override with an external directory |
 
 ## 2. Start Dependencies
 

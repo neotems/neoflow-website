@@ -30,7 +30,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 ## 2. 运行前提
 
 - Go 1.26+（仅构建需要，以 `go.mod` 为准）。
-- Shared Contracts `v0.4.0` 已内嵌到二进制（公开 Community 契约包，NeoFlow 默认画像 92 个 Schema），无需克隆契约仓库或准备同级目录。
+- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) 已内嵌到二进制（公开 Community 契约包，NeoFlow 默认画像 92 个 Schema），无需克隆契约仓库或准备同级目录。
 - 仅在需要外部覆盖时设置 `NEOFLOW_CONTRACTS_DIR`，并保留 `schemas/` 与 `profiles/` 的相对结构；此时契约加载失败属于致命错误，进程退出。
 - 真实执行面接入使用 NeoTask 2.0 的可选子包 `neotask[flow]`（待正式发布；1.x 保持独立可用）；跨面消息固定 Shared Contracts 0.4.0。当前端到端链路使用 Redis Streams。
 - 默认加载 `neoflow` 消费者画像；如需加载全部内嵌 Schema，将 `NEOFLOW_CONTRACTS_PROFILE` 置空。

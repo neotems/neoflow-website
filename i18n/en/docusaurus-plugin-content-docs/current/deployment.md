@@ -30,7 +30,7 @@ The artifact is a single static binary with Shared Contracts embedded and no run
 ## 2. Runtime Prerequisites
 
 - Go 1.26+ (build only; see `go.mod`).
-- Shared Contracts `v0.4.0` are embedded in the binary (public Community contract bundle; 92 Schemas in the default NeoFlow profile), so no contract repository checkout or sibling directory is required.
+- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) are embedded in the binary (public Community contract bundle; 92 Schemas in the default NeoFlow profile), so no contract repository checkout or sibling directory is required.
 - Set `NEOFLOW_CONTRACTS_DIR` only to override with an external directory while preserving the relative `schemas/` and `profiles/` layout; in that case a contract load failure at startup is fatal and the process exits.
 - Real execution-plane integration uses NeoTask 2.0's optional `neotask[flow]` subpackage (pending release; 1.x remains independently usable); cross-plane messages are pinned to Shared Contracts 0.4.0. The current end-to-end path uses Redis Streams.
 - The `neoflow` consumer profile is loaded by default; to load all embedded Schemas, leave `NEOFLOW_CONTRACTS_PROFILE` empty.

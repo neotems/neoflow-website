@@ -99,7 +99,7 @@ go run ./cmd/neoflow
 
 ## 契约与版本
 
-- 契约基线：HelpenX Shared Contracts `0.4.0`（已发布）。
+- 契约基线：HelpenX Shared Contracts `0.4.0`（已发布；在线契约：https://contracts.helpenx.com/）。
 - 当前控制面：NeoFlow `0.3.x`（当前 0.3.1）；执行面：NeoTask `2.0.x` 的 `neotask[flow]`（待发布，1.x 保持独立可用）。
 - 端到端传输：Redis Streams；NeoTask 同时提供 HTTPS Webhook 适配器，可接入兼容接收端（NeoFlow 暂无 Webhook 接收端点）。
 - NeoFlow ↔ NeoTask 执行接口：`HEPX-SC-INT-002`，由权威契约仓库维护。

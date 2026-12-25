@@ -99,7 +99,7 @@ Then check `http://localhost:8080/healthz`, `/readyz`, and `/metrics`. For compl
 
 ## Contracts and Versions
 
-- Contract baseline: HelpenX Shared Contracts `0.4.0` (released).
+- Contract baseline: HelpenX Shared Contracts `0.4.0` (released; online contracts: https://contracts.helpenx.com/).
 - Current control plane: NeoFlow `0.3.x` (current 0.3.1); execution plane: NeoTask `2.0.x` `neotask[flow]` (pending release; 1.x remains independently usable).
 - End-to-end transport: Redis Streams; NeoTask also provides HTTPS Webhook adapters for a compatible receiver (NeoFlow currently has no Webhook ingress endpoint).
 - NeoFlow ↔ NeoTask execution interface: `HEPX-SC-INT-002`, maintained by the authoritative contract repository.
