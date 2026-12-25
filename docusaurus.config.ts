@@ -102,10 +102,10 @@ const config: Config = {
               label: 'Shared Contracts',
               href: 'https://contracts.helpenx.com/',
             },
-            
+            {label: 'Docker Hub', href: 'https://hub.docker.com/r/neotems/neoflow'},
 			{label: '技术博客', href: 'https://pengline.cn'},
             {label: '更新日志', href: 'https://github.com/neopen/neoflow/releases'},
-            {label: '社区', href: 'https://github.com/neopen/neoflow/discussions'},
+            {label: '社区交流', href: 'https://github.com/neopen/neoflow/discussions'},
           ],
         },
         {type: 'localeDropdown', position: 'right'},
