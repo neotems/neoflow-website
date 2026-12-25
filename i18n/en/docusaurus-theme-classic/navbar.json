@@ -23,32 +23,32 @@
     "message": "Ecosystem",
     "description": "Navbar item with label 生态"
   },
-  "item.label.GitHub": {
-    "message": "GitHub",
-    "description": "Navbar item with label GitHub"
-  },
   "item.label.HelpenX Hub": {
     "message": "HelpenX Hub",
     "description": "Navbar item with label HelpenX Hub"
   },
-  "item.label.NeoTask": {
-    "message": "NeoTask",
-    "description": "Navbar item with label NeoTask"
+  "item.label.NeoTask SDK": {
+    "message": "NeoTask SDK",
+    "description": "Navbar item with label NeoTask SDK"
   },
   "item.label.Shared Contracts": {
     "message": "Shared Contracts",
     "description": "Navbar item with label Shared Contracts"
   },
+  "item.label.Docker Hub": {
+    "message": "Docker Hub",
+    "description": "Navbar item with label Docker Hub"
+  },
   "item.label.技术博客": {
     "message": "Blog",
     "description": "Navbar item with label 技术博客"
   },
-  "item.label.社区": {
-    "message": "Community",
-    "description": "Navbar item with label 社区"
-  },
   "item.label.更新日志": {
     "message": "Changelog",
     "description": "Navbar item with label 更新日志"
+  },
+  "item.label.社区交流": {
+    "message": "Community",
+    "description": "Navbar item with label 社区交流"
   }
 }
