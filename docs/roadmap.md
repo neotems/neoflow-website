@@ -6,7 +6,7 @@ description: NeoFlow 版本演进、已交付能力、退出条件与 v0.3 至 v
 # NeoFlow 版本演进路线图
 
 **状态**：当前路线图（对外版）  
-**文档版本**：1.3（2026-12-25 同步 v0.3.0 发布候选与 NeoTask 2.0 集成状态）
+**文档版本**：1.4（2026-12-25 同步 v0.3.1 发布、内嵌契约与 NeoTask 2.0 集成状态）
 **契约基线**：HelpenX Shared Contracts 0.4.0  
 **执行接口**：HEPX-SC-INT-002  
 **关联文档**：NeoFlow 仓库 `docs/development-plan.md`（内部）、[architecture.md](architecture.md)、[database.md](database.md)、[deployment.md](deployment.md)
@@ -14,7 +14,7 @@ description: NeoFlow 版本演进、已交付能力、退出条件与 v0.3 至 v
 ## 0. 结论摘要
 
 - 版本主线：`0.1 工程底座 + 基础 DAG → 0.2 控制面 MVP → 0.3 可靠执行 → 0.4 执行语义与运行历史 → 0.5 Alpha → 0.9 Beta → 1.0 GA → 1.x 规模化 → 2.0 可视化`。原 v0.2.1 的 NeoTask 执行面接入已并入 v0.3，不再单独发版。
-- 当前实现状态：v0.1、v0.2 已交付；v0.3.0 处于**发布候选**，核心范围已完成，待正式发布。控制面已交付 Lease 与 Fencing、续租与过期回收、执行超时、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 死信与投递指标；NeoTask 2.0 的 `neotask[flow]` 已实现四端口、Redis Streams 与 HTTPS Webhook 适配器、多目标出站和任务级暂停/恢复，并通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵；NeoTask 2.0.0 包待发布，NeoTask 1.x 保持独立可用。
+- 当前实现状态：v0.1、v0.2 已交付；v0.3.0 已发布，当前补丁版本 v0.3.1（内嵌 Shared Contracts v0.4.0）。控制面已交付 Lease 与 Fencing、续租与过期回收、执行超时、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 死信与投递指标；NeoTask 2.0 的 `neotask[flow]` 已实现四端口、Redis Streams 与 HTTPS Webhook 适配器、多目标出站和任务级暂停/恢复，并通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵；NeoTask 2.0.0 包待发布，NeoTask 1.x 保持独立可用。
 - **跨面闭环已完成真实验收**：NeoFlow 0.3.x × NeoTask 2.0.x × Shared Contracts 0.4.0 的兼容矩阵与发布门禁已交付；真实执行面链路使用 Redis Streams，NeoTask 同时提供 HTTPS Webhook 适配器（NeoFlow 暂无 Webhook 接收端点）。
 - **沙箱执行面（隔离运行时）延后**：控制面已交付信任级别/沙箱策略透传、调度准入、无匹配实例 fail-closed 与执行证明校验；实际隔离执行由伴随组件或后续版本提供，不作为 v0.3.0 发布阻塞。
 - **v0.4 是下一个关键版本**：补齐输入/输出、结果持久化、运行事件史、持久化定时器、Incident 与 Worker/任务版本兼容。没有这层，复杂 DAG、重放与生产诊断都缺乏数据基础。
@@ -28,7 +28,7 @@ description: NeoFlow 版本演进、已交付能力、退出条件与 v0.3 至 v
 ```mermaid
 flowchart LR
     V01["v0.1 工程底座 + 基础 DAG<br/>已交付"] --> V02["v0.2 控制面 MVP<br/>已交付"]
-    V02 --> V03["v0.3 可靠执行<br/>发布候选：核心范围完成"]
+    V02 --> V03["v0.3 可靠执行<br/>已发布（当前 0.3.1）"]
     V03 --> V04["v0.4 执行语义与运行历史"]
     V04 --> V05["v0.5 Alpha"]
     V05 --> V09["v0.9 Beta"]
@@ -46,7 +46,7 @@ flowchart LR
 | v0.1 | 可运行、可迁移、可校验的工程底座；基础 DAG 推进可用（测试执行器） | 已交付 |
 | v0.2 | 单控制面、DAG 对接执行面、Redis 传输/缓存的控制面 MVP | 已交付（控制面） |
 | v0.2.1 | NeoTask 执行面接入：真实 consumer/reporter、两实例闭环、跨仓集成测试 | 已并入 v0.3（由 NeoTask 2.0 `neotask[flow]` 交付） |
-| v0.3 | 具备 Lease/Fencing、重启恢复、安全重分配与不可信执行准入能力 | 发布候选（0.3.0 核心范围完成，待发布；沙箱执行面延后） |
+| v0.3 | 具备 Lease/Fencing、重启恢复、安全重分配与不可信执行准入能力 | 已发布（0.3.0 / 当前补丁 0.3.1；沙箱执行面延后） |
 | v0.4 | 执行语义与运行历史：输入/输出、结果持久化、事件史、定时器、Incident、Worker 版本 | 规划中 |
 | v0.5 | 复杂 DAG、触发器、人工介入、Artifact 引用、Agent 影子模式 | 规划中 |
 | v0.9 | 多实例 HA、节点健康监控、公平调度、身份与策略、OpenTelemetry、Agent 辅助恢复 | 规划中 |
@@ -123,7 +123,7 @@ flowchart LR
 - 不能再把“PostgreSQL 迁移、YAML/DAG、注册、调度、Assignment、Redis Transport”列为未完成。
 - v0.2 控制面功能已落地：优先级/容量匹配、Assignment 接受超时、节点超时/基础重试与进度回传。
 - 真实执行面闭环已在 v0.3 完成验收：NeoTask 2.0 `neotask[flow]` 与 NeoFlow 0.3 完成 5 例真实联调，两个真实 NeoTask 进程完成 6 节点 DAG，6 类跨面故障矩阵通过。
-- v0.3.0 核心范围已完成并处于发布候选：Lease 续租与过期回收、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 重试/死信与指标均已交付；沙箱执行面（隔离运行时）延后至后续版本或伴随组件，不作为发布阻塞。
+- v0.3.0 已发布，当前补丁 v0.3.1 内嵌 Shared Contracts v0.4.0 并修复二进制与镜像默认契约加载：Lease 续租与过期回收、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 重试/死信与指标均已交付；沙箱执行面（隔离运行时）延后至后续版本或伴随组件，不作为发布阻塞。
 - 当前定义没有节点输入/输出，派发 `task_input` 为空，结果只回写状态；在 v0.4 补齐前，复杂 DAG、运行重放与生产诊断都不具备数据基础。
 - Shared Contracts 0.4.0 已发布并覆盖 control fencing、checkpoint/recovery、租约续期、ReplaySafety、artifact 引用与 worker/task 版本；运行输入/输出、Incident 与统一错误码仍留待后续版本，不得私扩通道。
 
@@ -194,7 +194,7 @@ flowchart LR
 
 ### 3.3 v0.3 可靠执行
 
-**状态**：发布候选。核心范围已完成，待正式发布；NeoTask 2.0 `neotask[flow]` 真实联调、6 节点双进程 DAG 与 6 类跨面故障矩阵已通过。沙箱执行面（隔离运行时）延后至后续版本或伴随组件，不作为 v0.3.0 发布阻塞。
+**状态**：已发布（0.3.0 于 2026-12-25 发布，当前补丁 0.3.1 修复内嵌契约与 Docker/Compose 启动）。NeoTask 2.0 `neotask[flow]` 真实联调、6 节点双进程 DAG 与 6 类跨面故障矩阵已通过。沙箱执行面（隔离运行时）延后至后续版本或伴随组件，不作为 v0.3.0 发布阻塞。
 
 **定位**：从“能跑通”进入“故障后可安全收敛”，并完成执行面控制通道。
 
@@ -976,7 +976,7 @@ flowchart TD
 ## 14. 下一步
 
 1. 确认第 11 节 D-01 ~ D-28 的默认决策，特别是 NeoTask 接入形态、跨面协议、task_id/attempt 映射与控制通道。
-2. 完成 v0.3.0 与 NeoTask 2.0.0 的发布收口（版本号、tag 与 Release 由发布流程确认）；发布前保持兼容门禁与跨仓 CI 全绿。
+2. NeoFlow v0.3.0 与补丁 v0.3.1 已发布；继续完成 NeoTask 2.0.0 的发布收口（版本号、tag 与 Release 由发布流程确认），发布前保持兼容门禁与跨仓 CI 全绿。
 3. 按第 10.1 节的四条硬门槛建立验收基线；不满足前不提升 1.0。
 4. 进入 v0.4：补齐运行输入/输出、结果持久化、运行事件史、持久化定时器、Incident/DLQ 重放与 Worker/任务版本兼容。
 5. 延续 Shared Contracts 0.4.0 基线：后续增量先更新契约与 NeoTask profile，再实现两侧；NeoFlow 与 NeoTask 同步升级 profile 与 Fixture。

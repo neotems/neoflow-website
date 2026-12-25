@@ -21,7 +21,7 @@ description: 从零启动 NeoFlow 控制面：环境变量、Compose/本地运�
 | Docker | 可运行 Docker Compose；仅用本地数据库时可跳过 |
 | PostgreSQL | 15+，需要迁移表结构 |
 | Redis | 7+，启用 Streams |
-| Shared Contracts | `v0.4.0`；默认读取 `../helpenx-community-contracts/schemas`，也可用 `NEOFLOW_CONTRACTS_DIR` 指定 |
+| Shared Contracts | `v0.4.0` 已内嵌（NeoFlow 画像 92 Schema）；设置 `NEOFLOW_CONTRACTS_DIR` 可覆盖外部目录 |
 
 ## 2. 启动依赖
 
@@ -39,6 +39,8 @@ docker compose up -d postgres redis
 docker compose up -d
 ```
 
+二进制与镜像已内嵌契约，无需提前克隆契约仓库或挂载外部目录。
+
 ## 3. 配置环境变量
 
 本地运行至少需要数据库 DSN：
@@ -55,7 +57,7 @@ export NEOFLOW_REDIS_URL='redis://localhost:6379/0'
 | `NEOFLOW_HTTP_ADDR` | `:8080` | HTTP 监听地址 |
 | `NEOFLOW_ENV` | `development` | 日志与运行环境标识 |
 | `NEOFLOW_LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
-| `NEOFLOW_CONTRACTS_DIR` | `../helpenx-community-contracts/schemas` | 契约目录 |
+| `NEOFLOW_CONTRACTS_DIR` | 空 | 可选外部契约目录；为空时使用内嵌 `v0.4.0` |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | 契约画像 |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | 连接池上限 |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | 数据库连接超时 |

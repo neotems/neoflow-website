@@ -5,14 +5,14 @@ description: NeoFlow builds, container images, Compose, environment variables, g
 
 # Deployment
 
-**Version**: v1.0
-**Status**: Buildable and runnable in containers; Compose runs database migrations automatically; production backup is not yet implemented.
+**Version**: v1.1
+**Status**: Buildable and runnable in containers; Shared Contracts are embedded by default; Compose runs database migrations automatically; production backup is not yet implemented.
 
 ## Use Cases
 
 - Build a single static binary from source, or build and pull multi-arch container images.
 - Use Docker Compose to start PostgreSQL, Redis, the migration service, and the control plane in one step.
-- Understand the release process (release-please, GoReleaser, image publishing) and the tag scheme.
+- Understand the release process (release-please, GoReleaser, GHCR/Docker Hub image publishing) and the tag scheme.
 
 ## 1. Build
 
@@ -25,17 +25,16 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
   -o bin/neoflow ./cmd/neoflow
 ```
 
-The artifact is a single static binary with no runtime dependencies.
+The artifact is a single static binary with Shared Contracts embedded and no runtime dependencies.
 
 ## 2. Runtime Prerequisites
 
 - Go 1.26+ (build only; see `go.mod`).
-- The public contract repository `neotems/helpenx-community-contracts` (tag `v0.4.0`), cloned into the sibling directory `../helpenx-community-contracts`, preserving the relative structure of `schemas/` and `profiles/`.
+- Shared Contracts `v0.4.0` are embedded in the binary (public Community contract bundle; 92 Schemas in the default NeoFlow profile), so no contract repository checkout or sibling directory is required.
+- Set `NEOFLOW_CONTRACTS_DIR` only to override with an external directory while preserving the relative `schemas/` and `profiles/` layout; in that case a contract load failure at startup is fatal and the process exits.
 - Real execution-plane integration uses NeoTask 2.0's optional `neotask[flow]` subpackage (pending release; 1.x remains independently usable); cross-plane messages are pinned to Shared Contracts 0.4.0. The current end-to-end path uses Redis Streams.
-- The `neoflow` consumer profile is loaded by default; to load all Schemas, leave `NEOFLOW_CONTRACTS_PROFILE` empty.
+- The `neoflow` consumer profile is loaded by default; to load all embedded Schemas, leave `NEOFLOW_CONTRACTS_PROFILE` empty.
 - Optional: PostgreSQL. Without a DSN the process still starts, but `/readyz` does not include the database check.
-
-A contract load failure at startup is fatal and the process exits.
 
 ## 3. Configuration
 
@@ -48,37 +47,48 @@ Production recommendations:
 
 - Inject sensitive values (DSN) through environment variables; never bake secrets into the image.
 - Explicitly set `NEOFLOW_ENV=production` and `NEOFLOW_LOG_LEVEL=info`.
-- Point `NEOFLOW_CONTRACTS_DIR` at a read-only mount path.
+- Use the embedded contracts by default; set `NEOFLOW_CONTRACTS_DIR` to a read-only mount path only when an external override is required.
 
 ## 4. Container Image
 
-Images are published to the public GHCR: `ghcr.io/neopen/neoflow`.
+Images are published to public GHCR and Docker Hub:
+
+- GHCR: `ghcr.io/neopen/neoflow`
+- Docker Hub: `docker.io/<namespace>/neoflow` (namespace comes from the `DOCKERHUB_NAMESPACE` variable or the `DOCKERHUB_USERNAME` secret configured for the publish workflow)
+
+Image properties:
 
 - Multi-arch: `linux/amd64`, `linux/arm64`
-- Tags: `0.2.0`, `0.2`, `latest`, `sha-<commit>` (the historical `0.1.0` remains pullable)
-- The `0.2.0` image corresponds to the release content of 2026-12-03; the current source's v0.3.0 release-candidate capabilities will be provided in the `0.3.0` image once released, and running from source is unaffected
+- Tags: `0.3.1`, `0.3`, `latest`, `sha-<commit>` (historical versions remain pullable)
+- `0.3.1` is the current patch release (2026-12-25), fixing embedded contracts and Docker/Compose startup
 - Build stage: `golang:1.27-alpine`, cross-compiled on the build platform with `CGO_ENABLED=0`, `-trimpath`, and symbols stripped
 - Runtime stage: `gcr.io/distroless/static-debian12:nonroot`, non-root user, binary only
-- Listens on `:8080` by default; default contract directory `/contracts/schemas`
-- The image does not bundle contract files; they must be mounted at runtime
+- Listens on `:8080` by default; uses the embedded Shared Contracts v0.4.0 by default
+- No contract directory mount is required; both `docker run` and Compose start with zero contract configuration
 
-The public package supports anonymous pulls without login:
+Public packages support anonymous pulls without login:
 
 ```bash
-docker pull ghcr.io/neopen/neoflow:0.2.0
+docker pull ghcr.io/neopen/neoflow:0.3.1
+# or Docker Hub
+docker pull docker.io/<namespace>/neoflow:0.3.1
 ```
 
-> Package visibility is public; GitHub does not support changing a public package back to private (you can only delete and republish it). Do not switch to private visibility.
+> GHCR package visibility is public; GitHub does not support changing a public package back to private (you can only delete and republish it). Do not switch to private visibility.
 
-Direct run:
+Direct run (no contract repository checkout or directory mount required):
 
 ```bash
-git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
+docker run --rm -p 8080:8080 ghcr.io/neopen/neoflow:0.3.1
+```
+
+Mount an external directory only when overriding the embedded contracts:
+
+```bash
 docker run --rm -p 8080:8080 \
   -e NEOFLOW_CONTRACTS_DIR=/contracts/schemas \
-  -e NEOFLOW_CONTRACTS_PROFILE=neoflow \
-  -v "$PWD/../helpenx-community-contracts:/contracts:ro" \
-  ghcr.io/neopen/neoflow:0.2.0
+  -v "$PWD/helpenx-community-contracts:/contracts:ro" \
+  ghcr.io/neopen/neoflow:0.3.1
 ```
 
 Local build:
@@ -97,10 +107,9 @@ Prerequisites:
 
 1. Docker Compose v2.
 2. No GHCR login is required; images can be pulled anonymously.
-3. `helpenx-community-contracts` exists in the sibling directory, or its path is specified through `NEOFLOW_CONTRACTS_PATH`.
+3. No contract repository checkout or mount is required; Shared Contracts are embedded in the image.
 
 ```bash
-git clone --branch v0.4.0 https://github.com/neotems/helpenx-community-contracts.git ../helpenx-community-contracts
 docker compose up -d
 ```
 
@@ -120,8 +129,7 @@ Common variables:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `NEOFLOW_IMAGE` | `ghcr.io/neopen/neoflow:0.2.0` | Image and tag |
-| `NEOFLOW_CONTRACTS_PATH` | `../helpenx-community-contracts` | Contract repository path |
+| `NEOFLOW_IMAGE` | `ghcr.io/neopen/neoflow:latest` | Image and tag; pin a version or digest in production |
 | `NEOFLOW_PORT` | `8080` | NeoFlow host port |
 | `POSTGRES_PORT` | `5432` | PostgreSQL host port |
 | `REDIS_PORT` | `6379` | Redis host port |
@@ -159,10 +167,10 @@ The container orchestrator must guarantee a termination grace period longer than
 - After merging into `main`, release-please creates or updates a release PR based on Conventional Commits.
 - Merging the release PR creates a `vX.Y.Z` tag and a GitHub Release.
 - Publishing a Release triggers `.github/workflows/release.yml`, where GoReleaser builds linux / darwin / windows × amd64 / arm64, outputs tar.gz (zip on Windows) and `checksums.txt`, and attaches them to the existing Release while preserving the release notes generated by release-please.
-- The same Release also triggers `.github/workflows/publish-image.yml`, which builds and pushes `linux/amd64` and `linux/arm64` images of `ghcr.io/neopen/neoflow` tagged `X.Y.Z`, `X.Y`, `latest`, and `sha-<commit>`.
+- The same Release also triggers `.github/workflows/publish-image.yml`, which builds multi-arch images once and pushes them to both GHCR (`ghcr.io/neopen/neoflow`) and Docker Hub (`docker.io/<namespace>/neoflow`) for `linux/amd64` and `linux/arm64`, tagged `X.Y.Z`, `X.Y`, `latest`, and `sha-<commit>`.
 - The GHCR package is public and supports anonymous pulls; GitHub does not support making a public package private again.
 - To replay a specific tag, manually run the Release workflow and enter the existing tag; to replay an image, use `gh workflow run publish-image.yml -f tag=vX.Y.Z -f latest=false`.
-- Ensure CI is fully green before releasing. The repository must configure the Secrets listed in [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets) (`RELEASE_PLEASE_TOKEN`); image publishing uses `packages: write` from `GITHUB_TOKEN` and requires no additional Secret. CI checks out the public contract repository directly and needs no private token.
+- Ensure CI is fully green before releasing. The repository must configure the Secrets listed in [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets): `RELEASE_PLEASE_TOKEN`, `DOCKERHUB_USERNAME`, and `DOCKERHUB_TOKEN`; the optional `DOCKERHUB_NAMESPACE` variable selects the image namespace. CI downloads the public contracts release and verifies embedded bundle consistency; no private token is required.
 
 ## 8. Current Limitations
 
@@ -172,15 +180,14 @@ The container orchestrator must guarantee a termination grace period longer than
 | No authentication or authorization | Relies on gateway-injected tenant headers; internal network/development only | Phase 16 |
 | No distributed tracing or state audit log | Troubleshooting relies on logs and basic Outbox metrics | Phase 16 |
 | Single instance | No scheduling ownership or failover; Outbox polling does not preempt across instances | Phase 15 |
-| Sandbox execution runtime not included in 0.3.0 | Sandbox policies currently fail closed; the isolated runtime is provided by a companion component or a later version | Later version / companion component |
+| Sandbox execution runtime not included in 0.3.x | Sandbox policies currently fail closed; the isolated runtime is provided by a companion component or a later version | Later version / companion component |
 | NeoTask 2.0 package pending release | Cross-plane execution integration is implemented and passed real integration; use the release branch before the formal release | NeoTask 2.0.0 |
 | Run I/O and event history not implemented | Runs currently accept no business input, and results only write back status | v0.4 |
-| Image depends on external contracts | Compose must mount the public contract repository `helpenx-community-contracts` | Bundle contracts later |
 
 ## Notes and Recommendations
 
-- The contract repository must be cloned into the sibling directory `../helpenx-community-contracts`; a contract load failure at startup is fatal and the process exits.
-- The image does not bundle contract files and they must be mounted at runtime; the image has no shell, so troubleshoot via logs and probes and do not `docker exec` into the container.
+- Binaries and images embed Shared Contracts v0.4.0 by default, so no contract repository checkout or external directory mount is required; an external directory is loaded only when `NEOFLOW_CONTRACTS_DIR` is explicitly set, and a load failure is fatal.
+- The image has no shell, so troubleshoot via logs and probes and do not `docker exec` into the container.
 - Inject sensitive values (DSN) via environment variables and never bake secrets into the image; explicitly set `NEOFLOW_ENV=production` and `NEOFLOW_LOG_LEVEL=info`.
 - The container termination grace period must be longer than `NEOFLOW_SHUTDOWN_TIMEOUT`.
 - There is currently no authentication/authorization and no production backup; deployments rely on gateway-injected tenant headers and are intended for internal networks/development.

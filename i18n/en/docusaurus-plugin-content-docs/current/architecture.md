@@ -148,7 +148,7 @@ Implemented and tested:
 - Checkpoint lifecycle, Recovery records and ReplaySafety decisions, manual recovery `REQUEUE`/`ABORT` closure, heartbeat and execution state inventory reconciliation.
 - Sandbox policy passthrough, scheduling admission, execution proof validation, and audit logs; the sandbox execution runtime is provided by a companion component or later version, and `sandbox_policy` currently fails closed.
 
-v0.3.0 release-candidate scope completed:
+v0.3.0 released (current patch 0.3.1), delivered scope:
 
 - Node priority, timeout, basic retry, capacity matching, and re-matching on Assignment acceptance timeout.
 - Cancel/pause/resume control closure, no timeout accounting while paused, and fail-closed control failure.

@@ -18,7 +18,7 @@ If you are trying to answer the following questions, this documentation is the e
 - How do you start, validate, deploy, and troubleshoot NeoFlow locally?
 
 :::info Current status
-The control plane is at the v0.3.0 release-candidate stage: definition management, DAG scheduling, leases and fencing, timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and basic metrics are all available. **NeoTask 2.0's `neotask[flow]` execution-plane integration is implemented and has passed five real integration cases with NeoFlow 0.3, a six-node two-process DAG cross-repository CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0 package awaits release, while NeoTask 1.x remains independently usable**. The sandbox execution runtime is deferred to a later version or companion component and sandbox policies currently fail closed; run inputs/outputs, event history, and Incident handling are planned for v0.4.
+The control plane has released v0.3.0, with v0.3.1 as the current patch release (Shared Contracts v0.4.0 embedded): definition management, DAG scheduling, leases and fencing, timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and basic metrics are all available. **NeoTask 2.0's `neotask[flow]` execution-plane integration is implemented and has passed five real integration cases with NeoFlow 0.3, a six-node two-process DAG cross-repository CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0 package awaits release, while NeoTask 1.x remains independently usable**. The sandbox execution runtime is deferred to a later version or companion component and sandbox policies currently fail closed; run inputs/outputs, event history, and Incident handling are planned for v0.4.
 :::
 
 ## 30-Second Overview
@@ -100,7 +100,7 @@ Then check `http://localhost:8080/healthz`, `/readyz`, and `/metrics`. For compl
 ## Contracts and Versions
 
 - Contract baseline: HelpenX Shared Contracts `0.4.0` (released).
-- Current control plane: NeoFlow `0.3.x` (0.3.0 release candidate); execution plane: NeoTask `2.0.x` `neotask[flow]` (pending release; 1.x remains independently usable).
+- Current control plane: NeoFlow `0.3.x` (current 0.3.1); execution plane: NeoTask `2.0.x` `neotask[flow]` (pending release; 1.x remains independently usable).
 - End-to-end transport: Redis Streams; NeoTask also provides HTTPS Webhook adapters for a compatible receiver (NeoFlow currently has no Webhook ingress endpoint).
 - NeoFlow ↔ NeoTask execution interface: `HEPX-SC-INT-002`, maintained by the authoritative contract repository.
 - All cross-service messages must pass JSON Schema validation; when a field is missing, change the contract first instead of privately extending the channel in code.

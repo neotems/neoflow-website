@@ -31,7 +31,8 @@ database:
   max_conns: 10
   connect_timeout: 5s
 contracts:
-  dir: /app/contracts/schemas
+  # 留空使用二进制内嵌的 Shared Contracts v0.4.0；需要外部覆盖时再设置目录。
+  dir: ""
   profile: neoflow
 transport:
   redis:
@@ -69,7 +70,7 @@ transport:
 | `NEOFLOW_DB_DSN` | 空 | PostgreSQL DSN；为空时数据库 API 与循环禁用 |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | 连接池上限，`1`–`1000` |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | 连接超时 |
-| `NEOFLOW_CONTRACTS_DIR` | `../helpenx-community-contracts/schemas` | Schema 目录 |
+| `NEOFLOW_CONTRACTS_DIR` | 空 | 可选外部 Schema 目录；为空时使用内嵌 Shared Contracts `v0.4.0` |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | 消费方画像 |
 
 ### Redis Streams
@@ -94,7 +95,7 @@ transport:
 
 启动前会校验：
 
-- `environment`、`server.addr`、`contracts.dir` 非空。
+- `environment`、`server.addr` 非空；`contracts.dir` 可为空（为空时使用内嵌契约）。
 - 所有超时为正值。
 - 日志级别属于四个枚举。
 - `database.max_conns` 在 `1`–`1000`。
@@ -107,7 +108,7 @@ transport:
 
 | 场景 | 必需配置 | 行为 |
 |---|---|---|
-| 仅探针/契约检查 | 无 DSN | 无数据库 API 与调度循环 |
+| 仅探针/契约检查 | 无 DSN | 使用内嵌契约，无数据库 API 与调度循环 |
 | 本地完整控制面 | DSN + Redis | 全部 API、消费与后台循环 |
 | 无 Redis 的 API 模式 | 仅 DSN | Definition/Run API 可用，无跨服务消息 |
 | Redis 无 DSN | — | 启动失败：`redis transport requires a database dsn` |
@@ -115,14 +116,14 @@ transport:
 ## 5. 变更与重启
 
 - 修改环境变量或 YAML 后必须重启进程，当前不支持热加载。
-- 契约目录在启动时一次性加载；更新契约需要重启。
+- 内嵌契约版本随二进制构建固定；设置外部 `NEOFLOW_CONTRACTS_DIR` 时在启动时一次性加载，更新需要重启。
 - 生产变更前先在预发确认 `/version` 的 `contract_schemas` 与预期一致。
 
 ## 注意事项与建议
 
 - 优先级为默认值 < YAML（`NEOFLOW_CONFIG`）< 环境变量；YAML 严格校验，未知字段会阻止启动。
 - 任一校验约束失败都会阻止启动，不做降级；配置了 Redis 但缺少 DSN 会启动失败。
-- 修改环境变量或 YAML 后必须重启进程，不支持热加载；契约目录在启动时一次性加载。
+- 修改环境变量或 YAML 后必须重启进程，不支持热加载；外部契约目录在启动时一次性加载，默认使用内嵌契约。
 - 生产变更前先在预发确认 `/version` 的 `contract_schemas` 与预期一致。
 
 相关：[部署](deployment.md)、[运维手册](operations.md)、[快速开始](quickstart.md)。

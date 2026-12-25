@@ -6,7 +6,7 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 # NeoFlow Version Evolution Roadmap
 
 **Status**: Current public roadmap
-**Document version**: 1.3 (2026-12-25: synced to the v0.3.0 release candidate and NeoTask 2.0 integration status)
+**Document version**: 1.4 (2026-12-25: synced to the v0.3.1 release, embedded contracts, and NeoTask 2.0 integration status)
 **Contract baseline**: HelpenX Shared Contracts 0.4.0
 **Execution interface**: HEPX-SC-INT-002
 **Related documents**: `docs/development-plan.md` in the NeoFlow repository (internal), [architecture.md](architecture.md), [database.md](database.md), [deployment.md](deployment.md)
@@ -14,7 +14,7 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 ## 0. Executive summary
 
 - Version mainline: `0.1 engineering foundation + basic DAG → 0.2 control plane MVP → 0.3 reliable execution → 0.4 execution semantics and run history → 0.5 Alpha → 0.9 Beta → 1.0 GA → 1.x scale-out → 2.0 visualization`. The former v0.2.1 NeoTask execution-plane integration has been merged into v0.3 and is no longer released separately.
-- Current implementation status: v0.1 and v0.2 are delivered; v0.3.0 is a **release candidate** whose core scope is complete and awaits release. The control plane delivers Lease/Fencing, renewal and expiry reclamation, execution timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and delivery metrics. NeoTask 2.0's `neotask[flow]` implements the four ports, Redis Streams and HTTPS Webhook adapters, multi-target outbound, and task-level pause/resume, and has passed five real integration cases, a six-node two-process DAG cross-repo CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0.0 package awaits release, while NeoTask 1.x remains independently usable.
+- Current implementation status: v0.1 and v0.2 are delivered; v0.3.0 is released, with v0.3.1 as the current patch release (Shared Contracts v0.4.0 embedded). The control plane delivers Lease/Fencing, renewal and expiry reclamation, execution timeouts, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox dead letters, and delivery metrics. NeoTask 2.0's `neotask[flow]` implements the four ports, Redis Streams and HTTPS Webhook adapters, multi-target outbound, and task-level pause/resume, and has passed five real integration cases, a six-node two-process DAG cross-repo CI run, and a six-scenario cross-plane fault matrix; the NeoTask 2.0.0 package awaits release, while NeoTask 1.x remains independently usable.
 - **Cross-plane closure has passed real acceptance**: the compatibility matrix and release gate for NeoFlow 0.3.x × NeoTask 2.0.x × Shared Contracts 0.4.0 are delivered. The real execution-plane path uses Redis Streams; NeoTask also provides HTTPS Webhook adapters (NeoFlow currently has no Webhook ingress endpoint).
 - **The sandbox execution runtime is deferred**: the control plane delivers trust-level/sandbox-policy pass-through, scheduling admission, fail-closed behavior when no capable instance exists, and execution proof validation; actual isolated execution is provided by a companion component or a later version and does not block the v0.3.0 release.
 - **v0.4 is the next key version**: it completes input/output, result persistence, run event history, persistent timers, Incident, and Worker/task version compatibility. Without this layer, complex DAGs, replay, and production diagnostics all lack a data foundation.
@@ -28,7 +28,7 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 ```mermaid
 flowchart LR
     V01["v0.1 Engineering foundation + basic DAG<br/>Delivered"] --> V02["v0.2 Control plane MVP<br/>Delivered"]
-    V02 --> V03["v0.3 Reliable execution<br/>Release candidate: core scope complete"]
+    V02 --> V03["v0.3 Reliable execution<br/>Released (current 0.3.1)"]
     V03 --> V04["v0.4 Execution semantics and run history"]
     V04 --> V05["v0.5 Alpha"]
     V05 --> V09["v0.9 Beta"]
@@ -46,7 +46,7 @@ flowchart LR
 | v0.1 | Runnable, migratable, verifiable engineering foundation; basic DAG advancement works (test executor) | Delivered |
 | v0.2 | Single control plane, DAG connected to the execution plane, Redis transport/cache control plane MVP | Delivered (control plane) |
 | v0.2.1 | NeoTask execution plane integration: real consumer/reporter, two-instance closure, cross-repository integration tests | Merged into v0.3 (delivered by NeoTask 2.0 `neotask[flow]`) |
-| v0.3 | Lease/Fencing, restart recovery, safe reassignment, and untrusted execution admission | Release candidate (0.3.0 core scope complete, pending release; sandbox execution runtime deferred) |
+| v0.3 | Lease/Fencing, restart recovery, safe reassignment, and untrusted execution admission | Released (0.3.0 / current patch 0.3.1; sandbox execution runtime deferred) |
 | v0.4 | Execution semantics and run history: input/output, result persistence, event history, timers, Incident, Worker version | Planned |
 | v0.5 | Complex DAG, triggers, human intervention, Artifact references, Agent shadow mode | Planned |
 | v0.9 | Multi-instance HA, node health monitoring, fair scheduling, identity and policy, OpenTelemetry, Agent-assisted recovery | Planned |
@@ -123,7 +123,7 @@ flowchart LR
 - "PostgreSQL migrations, YAML/DAG, registration, scheduling, Assignment, Redis Transport" can no longer be listed as incomplete.
 - v0.2 control plane features are in place: priority/capacity matching, Assignment acceptance timeout, node timeout/basic retry, and progress reporting.
 - The real execution-plane closure has passed acceptance in v0.3: NeoTask 2.0 `neotask[flow]` completed five real integration cases with NeoFlow 0.3, two real NeoTask processes completed a six-node DAG, and the six-scenario cross-plane fault matrix passed.
-- The v0.3.0 core scope is complete and at release-candidate stage: Lease renewal and expiry reclamation, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox retry/dead letters and metrics are delivered; the sandbox execution runtime is deferred to a later version or companion component and does not block release.
+- v0.3.0 is released, and the current v0.3.1 patch embeds Shared Contracts v0.4.0 and fixes default contract loading for binaries and images: Lease renewal and expiry reclamation, the control channel, checkpoint lifecycle, Recovery and manual recovery closure, heartbeat and execution inventory reconciliation, Outbox retry/dead letters and metrics are delivered; the sandbox execution runtime is deferred to a later version or companion component and does not block release.
 - Current definitions have no node input/output, dispatched `task_input` is empty, and results only write back status; before v0.4 fills this in, complex DAGs, run replay, and production diagnostics have no data foundation.
 - Shared Contracts 0.4.0 is released and covers control fencing, checkpoint/recovery, lease renewal, ReplaySafety, artifact references, and worker/task versions; run input/output, Incident, and unified error codes remain for later versions, and channels must not be privately extended.
 
@@ -194,7 +194,7 @@ Out of scope: real NeoTask adapter, multiple NeoFlow instances, cross-instance a
 
 ### 3.3 v0.3 Reliable execution
 
-**Status**: Release candidate. Core scope is complete and awaits release; NeoTask 2.0 `neotask[flow]` real integration, the six-node two-process DAG, and the six-scenario cross-plane fault matrix passed. The sandbox execution runtime is deferred to a later version or companion component and does not block the v0.3.0 release.
+**Status**: Released (0.3.0 released 2026-12-25; current patch 0.3.1 fixes embedded contracts and Docker/Compose startup). NeoTask 2.0 `neotask[flow]` real integration, the six-node two-process DAG, and the six-scenario cross-plane fault matrix passed. The sandbox execution runtime is deferred to a later version or companion component and does not block the v0.3.0 release.
 
 **Positioning**: Move from "runs successfully" to "safely converges after failure", and complete the execution plane control channel.
 
@@ -976,7 +976,7 @@ Evaluation principle: borrow "production-proven capabilities", not product forms
 ## 14. Next steps
 
 1. Confirm the default decisions D-01 ~ D-28 in Section 11, especially the NeoTask integration form, cross-plane protocol, task_id/attempt mapping, and control channel.
-2. Complete the release closure of v0.3.0 and NeoTask 2.0.0 (version numbers, tags, and Releases are confirmed by the release process); keep the compatibility gate and cross-repo CI green before release.
+2. NeoFlow v0.3.0 and patch v0.3.1 are released; complete the release closure of NeoTask 2.0.0 (version numbers, tags, and Releases are confirmed by the release process), keeping the compatibility gate and cross-repo CI green before release.
 3. Establish the acceptance baseline per the four hard gates in Section 10.1; do not promote to 1.0 until they are satisfied.
 4. Move to v0.4: complete run input/output, result persistence, run event history, persistent timers, Incident/DLQ replay, and Worker/task version compatibility.
 5. Continue on the Shared Contracts 0.4.0 baseline: publish contract increments and the NeoTask profile before implementing either side; upgrade profiles and Fixtures in sync.

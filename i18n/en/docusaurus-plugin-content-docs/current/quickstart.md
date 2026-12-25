@@ -21,7 +21,7 @@ Goal of this page: start NeoFlow locally, validate a definition, create a run, a
 | Docker | Docker Compose runnable; can be skipped when using a local database only |
 | PostgreSQL | 15+, schema migration required |
 | Redis | 7+, with Streams enabled |
-| Shared Contracts | `v0.4.0`; read from `../helpenx-community-contracts/schemas` by default, or specify with `NEOFLOW_CONTRACTS_DIR` |
+| Shared Contracts | `v0.4.0` embedded (NeoFlow profile, 92 Schemas); set `NEOFLOW_CONTRACTS_DIR` to override with an external directory |
 
 ## 2. Start Dependencies
 
@@ -39,6 +39,8 @@ You can also start the full stack (including migrations and the control plane):
 docker compose up -d
 ```
 
+The binary and images embed the contracts; no contract repository checkout or external directory mount is required.
+
 ## 3. Configure Environment Variables
 
 A database DSN is the minimum required for local runs:
@@ -55,7 +57,7 @@ Common variables:
 | `NEOFLOW_HTTP_ADDR` | `:8080` | HTTP listen address |
 | `NEOFLOW_ENV` | `development` | Logging and runtime environment identifier |
 | `NEOFLOW_LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
-| `NEOFLOW_CONTRACTS_DIR` | `../helpenx-community-contracts/schemas` | Contract directory |
+| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external contract directory; empty uses embedded `v0.4.0` |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | Contract profile |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | Connection pool limit |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | Database connection timeout |

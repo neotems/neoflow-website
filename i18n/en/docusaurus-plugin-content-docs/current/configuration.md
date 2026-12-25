@@ -31,7 +31,8 @@ database:
   max_conns: 10
   connect_timeout: 5s
 contracts:
-  dir: /app/contracts/schemas
+  # Leave empty to use the embedded Shared Contracts v0.4.0; set a directory only to override.
+  dir: ""
   profile: neoflow
 transport:
   redis:
@@ -69,7 +70,7 @@ transport:
 | `NEOFLOW_DB_DSN` | empty | PostgreSQL DSN; when empty, database APIs and loops are disabled |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | Connection pool limit, `1`–`1000` |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | Connection timeout |
-| `NEOFLOW_CONTRACTS_DIR` | `../helpenx-community-contracts/schemas` | Schema directory |
+| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external Schema directory; empty uses the embedded Shared Contracts `v0.4.0` |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | Consumer profile |
 
 ### Redis Streams
@@ -94,7 +95,7 @@ transport:
 
 The following are validated before startup:
 
-- `environment`, `server.addr`, and `contracts.dir` are non-empty.
+- `environment` and `server.addr` are non-empty; `contracts.dir` may be empty (empty uses the embedded contracts).
 - All timeouts are positive.
 - The log level is one of the four enumerated values.
 - `database.max_conns` is within `1`–`1000`.
@@ -107,7 +108,7 @@ Any failed constraint prevents startup with no degradation.
 
 | Scenario | Required configuration | Behavior |
 |---|---|---|
-| Probes/contract checks only | No DSN | No database APIs or scheduling loops |
+| Probes/contract checks only | No DSN | Uses embedded contracts; no database APIs or scheduling loops |
 | Full local control plane | DSN + Redis | All APIs, consumption, and background loops |
 | API mode without Redis | DSN only | Definition/Run APIs are available; no cross-service messages |
 | Redis without DSN | — | Startup fails: `redis transport requires a database dsn` |
@@ -115,14 +116,14 @@ Any failed constraint prevents startup with no degradation.
 ## 5. Changes and Restarts
 
 - After changing environment variables or YAML, the process must be restarted; hot reload is not supported.
-- The contract directory is loaded once at startup; updating contracts requires a restart.
+- The embedded contract version is fixed at build time; when an external `NEOFLOW_CONTRACTS_DIR` is set, it is loaded once at startup and updates require a restart.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 
 ## Notes and Recommendations
 
 - Priority is defaults < YAML (`NEOFLOW_CONFIG`) < environment variables; YAML is strictly validated and unknown fields prevent startup.
 - Any failed validation constraint prevents startup with no degradation; configuring Redis without a DSN fails startup.
-- After changing environment variables or YAML, the process must be restarted; hot reload is not supported and the contract directory is loaded once at startup.
+- After changing environment variables or YAML, the process must be restarted; hot reload is not supported. External contracts are loaded at startup, while the embedded bundle is used by default.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 
 Related: [Deployment](deployment.md), [Operations Manual](operations.md), [Quick Start](quickstart.md).

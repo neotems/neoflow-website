@@ -74,7 +74,7 @@ Logs do not record request bodies, DSNs, or credentials. New logs must never con
 | Symptom | Possible cause | Action |
 |---|---|---|
 | Process exits immediately with a configuration error in the logs | Unknown YAML field, invalid duration, invalid log level, out-of-range connection count | Fix according to `configs/config.example.yaml` |
-| Process exits immediately with a contract error in the logs | `NEOFLOW_CONTRACTS_DIR` does not exist, contains no `*.schema.json`, or Schema compilation fails | Verify the directory mount and contract repository version |
+| Process exits immediately with a contract error in the logs | Explicit `NEOFLOW_CONTRACTS_DIR` does not exist, contains no `*.schema.json`, or Schema compilation fails (the embedded bundle is used by default and should not trigger this) | Unset `NEOFLOW_CONTRACTS_DIR` to fall back to the embedded bundle, or verify the external directory layout and contract version |
 | Process starts but `/readyz` returns 503 | Database or Redis unreachable, or contract check failed | Inspect `checks[].error` |
 | Logs contain `redis transport requires a database dsn` | `NEOFLOW_REDIS_URL` is configured but the DSN is missing | Add `NEOFLOW_DB_DSN` or remove the Redis configuration |
 | 404 with a JSON error body | Path or method mismatch | Use `GET` with registered paths |

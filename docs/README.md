@@ -18,7 +18,7 @@ NeoFlow 是 HelpenX 的分布式工作流控制面，用 Go 实现。它负责 W
 - 如何本地启动、验证、部署和排查 NeoFlow？
 
 :::info 当前状态
-控制面已进入 v0.3.0 发布候选：定义管理、DAG 调度、租约与 Fencing、超时、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 死信与基础指标均已可用。**NeoTask 2.0 的 `neotask[flow]` 执行面接入已实现，并与 NeoFlow 0.3 通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵；NeoTask 2.0 包待正式发布，NeoTask 1.x 保持独立可用**。沙箱执行面（隔离运行时）延后至后续版本或伴随组件，当前对 `sandbox_policy` fail-closed；运行输入/输出、事件史与 Incident 属于 v0.4。
+控制面已发布 v0.3.0，当前补丁版本 v0.3.1（内嵌 Shared Contracts v0.4.0）：定义管理、DAG 调度、租约与 Fencing、超时、控制通道、检查点生命周期、Recovery 与人工恢复闭环、心跳与执行状态清单对账、Outbox 死信与基础指标均已可用。**NeoTask 2.0 的 `neotask[flow]` 执行面接入已实现，并与 NeoFlow 0.3 通过 5 例真实联调、6 节点双进程 DAG 跨仓 CI 与 6 类跨面故障矩阵；NeoTask 2.0 包待正式发布，NeoTask 1.x 保持独立可用**。沙箱执行面（隔离运行时）延后至后续版本或伴随组件，当前对 `sandbox_policy` fail-closed；运行输入/输出、事件史与 Incident 属于 v0.4。
 :::
 
 ## 30 秒了解
@@ -100,7 +100,7 @@ go run ./cmd/neoflow
 ## 契约与版本
 
 - 契约基线：HelpenX Shared Contracts `0.4.0`（已发布）。
-- 当前控制面：NeoFlow `0.3.x`（0.3.0 发布候选）；执行面：NeoTask `2.0.x` 的 `neotask[flow]`（待发布，1.x 保持独立可用）。
+- 当前控制面：NeoFlow `0.3.x`（当前 0.3.1）；执行面：NeoTask `2.0.x` 的 `neotask[flow]`（待发布，1.x 保持独立可用）。
 - 端到端传输：Redis Streams；NeoTask 同时提供 HTTPS Webhook 适配器，可接入兼容接收端（NeoFlow 暂无 Webhook 接收端点）。
 - NeoFlow ↔ NeoTask 执行接口：`HEPX-SC-INT-002`，由权威契约仓库维护。
 - 所有跨服务消息必须通过 JSON Schema 校验；字段缺失时先改契约，不在代码中私扩通道。
