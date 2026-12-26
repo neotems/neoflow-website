@@ -39,6 +39,9 @@
   --nf-accent: #2563eb;
   --nf-accent-soft: rgba(37, 99, 235, 0.075);
   --nf-shadow: 0 28px 90px -52px rgba(17, 19, 24, 0.38);
+  --nf-strong-bg: #111318;
+  --nf-strong-fg: #ffffff;
+  --nf-strong-hover: #2563eb;
 }
 
 [data-theme='dark'] {
@@ -71,6 +74,9 @@
   --nf-accent: #78a8ff;
   --nf-accent-soft: rgba(120, 168, 255, 0.09);
   --nf-shadow: 0 28px 100px -50px rgba(0, 0, 0, 0.9);
+  --nf-strong-bg: #2563eb;
+  --nf-strong-fg: #ffffff;
+  --nf-strong-hover: #3b82f6;
 }
 
 html {

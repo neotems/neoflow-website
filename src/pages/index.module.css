@@ -153,14 +153,19 @@
 }
 
 .primaryAction {
-  border: 1px solid var(--nf-ink);
-  background: var(--nf-ink);
-  color: var(--nf-bg);
+  border: 1px solid var(--nf-strong-bg);
+  background: var(--nf-strong-bg);
+  color: var(--nf-strong-fg);
+  box-shadow: 0 12px 28px -18px rgba(17, 19, 24, 0.55);
+}
+
+:global(html[data-theme='dark']) .primaryAction {
+  box-shadow: 0 14px 30px -16px rgba(37, 99, 235, 0.55);
 }
 
 .primaryAction:hover {
-  background: var(--nf-accent);
-  border-color: var(--nf-accent);
+  background: var(--nf-strong-hover);
+  border-color: var(--nf-strong-hover);
   color: #fff;
   text-decoration: none;
   transform: translateY(-1px);
@@ -168,12 +173,13 @@
 
 .secondaryAction {
   border: 1px solid var(--nf-border-strong);
-  background: transparent;
+  background: var(--nf-surface-translucent);
   color: var(--nf-ink);
 }
 
 .secondaryAction:hover {
   border-color: var(--nf-ink);
+  background: var(--nf-surface);
   color: var(--nf-ink);
   text-decoration: none;
   transform: translateY(-1px);
@@ -249,8 +255,8 @@
 }
 
 .nodeState {
-  fill: var(--nf-ink);
-  stroke: var(--nf-ink);
+  fill: var(--nf-strong-bg);
+  stroke: var(--nf-strong-bg);
   stroke-width: 1;
 }
 
@@ -267,7 +273,7 @@
 }
 
 .nodeTitleState {
-  fill: var(--nf-bg);
+  fill: var(--nf-strong-fg);
 }
 
 .nodeMeta,
@@ -287,8 +293,8 @@
 }
 
 .nodeMetaState {
-  fill: var(--nf-bg);
-  opacity: 0.62;
+  fill: var(--nf-strong-fg);
+  opacity: 0.72;
 }
 
 .edge,
@@ -370,13 +376,13 @@
 }
 
 .section {
-  padding-top: clamp(5rem, 9vw, 8rem);
-  padding-bottom: clamp(5rem, 9vw, 8rem);
+  padding-top: clamp(4.5rem, 7.5vw, 6.5rem);
+  padding-bottom: clamp(2.5rem, 4.5vw, 3.75rem);
 }
 
 .sectionHeader {
   max-width: 46rem;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(2.25rem, 4vw, 3.25rem);
 }
 
 .kicker {
@@ -535,9 +541,9 @@
   display: grid;
   overflow: hidden;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: clamp(2rem, 5vw, 4rem);
+  gap: clamp(1.5rem, 3vw, 2.25rem) clamp(2rem, 5vw, 4rem);
   align-items: start;
-  padding: clamp(2rem, 5vw, 3.75rem);
+  padding: clamp(2rem, 4.5vw, 3.5rem);
   border: 1px solid var(--nf-border);
   border-radius: 24px;
   background:
@@ -683,7 +689,7 @@
 }
 
 .proofSection {
-  padding: 0 0 clamp(4rem, 8vw, 6rem);
+  padding: 0 0 clamp(4rem, 7vw, 6rem);
 }
 
 .proofGrid {
@@ -934,7 +940,7 @@
 .lifecycleGrid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.9rem;
 }
 
 .lifeStep {
@@ -944,17 +950,19 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.2rem 1.1rem 1.25rem;
+  padding: 1.35rem 1.2rem 1.3rem;
   border: 1px solid var(--nf-border);
-  border-radius: 14px;
+  border-radius: 16px;
   background: linear-gradient(180deg, var(--step-soft), transparent 42%), var(--nf-surface);
   transition:
     transform 180ms ease,
-    border-color 180ms ease;
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .lifeStep:hover {
   border-color: var(--step-accent);
+  box-shadow: 0 20px 45px -34px var(--step-accent);
   transform: translateY(-2px);
 }
 
@@ -1025,9 +1033,9 @@
 }
 
 .lifeStep h3 {
-  margin: 1.05rem 0 0.5rem;
+  margin: 1.15rem 0 0.55rem;
   color: var(--nf-ink);
-  font-size: 1.04rem;
+  font-size: 1.06rem;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -1035,8 +1043,8 @@
 .lifeStep p {
   margin: 0;
   color: var(--nf-muted);
-  font-size: 0.8rem;
-  line-height: 1.66;
+  font-size: 0.82rem;
+  line-height: 1.7;
 }
 
 .lifeStepMeta {
@@ -1044,7 +1052,7 @@
   flex-wrap: wrap;
   gap: 0.35rem;
   margin: auto 0 0;
-  padding: 1rem 0 0;
+  padding: 1.05rem 0 0;
   list-style: none;
 }
 
@@ -1066,9 +1074,11 @@
   gap: 0.45rem 1.5rem;
   align-items: center;
   margin-top: 1.1rem;
-  padding: 0.8rem 1rem;
-  border: 1px dashed var(--nf-border-strong);
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--nf-border);
+  border-left: 2px solid var(--nf-accent);
   border-radius: 10px;
+  background: var(--nf-surface-translucent);
   color: var(--nf-muted);
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.66rem;
@@ -1089,9 +1099,9 @@
   display: grid;
   overflow: hidden;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: clamp(2rem, 5vw, 4rem);
+  gap: clamp(2rem, 4.5vw, 3.5rem);
   align-items: center;
-  padding: clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(2rem, 4.5vw, 3.25rem);
   border: 1px solid var(--nf-border);
   border-radius: 24px;
   background:
@@ -1238,7 +1248,8 @@
   color: inherit;
   font-family: inherit;
   font-size: inherit;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .cmdLine {
@@ -1286,7 +1297,7 @@
 .mechanismsGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1rem;
 }
 
 .mechanism {
@@ -1295,10 +1306,20 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.35rem 1.35rem 1.4rem;
+  padding: 1.5rem 1.45rem 1.45rem;
   border: 1px solid var(--nf-border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: linear-gradient(180deg, var(--mech-soft), transparent 38%), var(--nf-surface);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.mechanism:hover {
+  border-color: var(--mech-accent);
+  box-shadow: 0 22px 50px -36px var(--mech-accent);
+  transform: translateY(-2px);
 }
 
 .mechanism:nth-child(2) {
@@ -1415,15 +1436,23 @@
   flex-shrink: 0;
   gap: 0.5rem;
   align-items: center;
-  padding-bottom: 0.2rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--nf-border);
+  border-radius: 999px;
+  background: var(--nf-surface-translucent);
   color: var(--nf-accent);
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .docsAll:hover {
+  border-color: var(--nf-accent);
+  background: var(--nf-accent-soft);
   color: var(--nf-accent);
   text-decoration: none;
 }
@@ -1439,16 +1468,16 @@
 .docsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
 .docCard {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 1.4rem 1.45rem 1.35rem;
+  padding: 1.5rem 1.5rem 1.45rem;
   border: 1px solid var(--nf-border);
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--nf-surface);
   color: inherit;
   text-decoration: none;
@@ -1617,9 +1646,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lifeStep,
+  .mechanism,
   .mechanismLink span:last-child,
   .docCard,
   .docLink span:last-child,
+  .docsAll,
   .docsAll span:last-child {
     transition: none;
   }
