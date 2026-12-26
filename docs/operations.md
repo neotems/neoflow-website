@@ -74,7 +74,7 @@ docker logs neoflow 2>&1 | jq 'select(.duration_ms > 1000)'
 | 现象 | 可能原因 | 处理 |
 |---|---|---|
 | 进程立即退出，日志含配置错误 | YAML 未知字段、非法时长、非法日志级别、连接数越界 | 对照 `configs/config.example.yaml` 修正 |
-| 进程立即退出，日志含契约错误 | 显式设置的 `NEOFLOW_CONTRACTS_DIR` 不存在、无 `*.schema.json` 或 Schema 编译失败（默认使用内嵌契约，不应触发） | 取消 `NEOFLOW_CONTRACTS_DIR` 回退内嵌契约，或确认外部目录结构与契约版本 |
+| 进程立即退出，日志含契约错误 | 显式设置的 `NEOFLOW_CONTRACTS_DIR` 不存在、无 `*.schema.json` 或 Schema 编译失败；或源码未内嵌契约时站点拉取/校验失败（缓存或网络异常） | 取消 `NEOFLOW_CONTRACTS_DIR` 回退内嵌契约；检查 `NEOFLOW_CONTRACTS_BASE_URL`/`VERSION` 与网络，或预先生成内嵌契约/外部目录；确认外部目录结构与契约版本 |
 | 进程启动但 `/readyz` 503 | 数据库或 Redis 不可达、契约检查失败 | 查看 `checks[].error` |
 | 日志含 `redis transport requires a database dsn` | 配置了 `NEOFLOW_REDIS_URL` 但缺少 DSN | 补齐 `NEOFLOW_DB_DSN`，或移除 Redis 配置 |
 | 404 且带 JSON 错误体 | 路径或方法不匹配 | 使用 `GET` 与已注册路径 |

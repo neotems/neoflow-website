@@ -21,7 +21,7 @@ Goal of this page: start NeoFlow locally, validate a definition, create a run, a
 | Docker | Docker Compose runnable; can be skipped when using a local database only |
 | PostgreSQL | 15+, schema migration required |
 | Redis | 7+, with Streams enabled |
-| Shared Contracts | [`v0.4.0`](https://contracts.helpenx.com/) embedded (NeoFlow profile, 92 Schemas); set `NEOFLOW_CONTRACTS_DIR` to override with an external directory |
+| Shared Contracts | [`v0.4.0`](https://contracts.helpenx.com/): packaged artifacts fetch and embed it at build time (NeoFlow profile, 92 Schemas); source runs fetch and cache it when no bundle is embedded; set `NEOFLOW_CONTRACTS_DIR` to override with an external directory |
 
 ## 2. Start Dependencies
 
@@ -47,7 +47,7 @@ You can also start the full stack (including migrations and the control plane):
 docker compose up -d
 ```
 
-The binary and images embed the contracts; no contract repository checkout or external directory mount is required.
+Images and release binaries embed the contracts; no contract repository checkout or external directory mount is required. Source `go run` fetches and caches the pinned contracts from the versioned site on first start when no bundle is embedded.
 
 ## 3. Configure Environment Variables
 
@@ -65,8 +65,11 @@ Common variables:
 | `NEOFLOW_HTTP_ADDR` | `:8080` | HTTP listen address |
 | `NEOFLOW_ENV` | `development` | Logging and runtime environment identifier |
 | `NEOFLOW_LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
-| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external contract directory; empty uses embedded `v0.4.0` |
+| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external contract directory; overrides the embedded and fetched bundle |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | Contract profile |
+| `NEOFLOW_CONTRACTS_BASE_URL` | `https://contracts.helpenx.com` | Versioned contracts site |
+| `NEOFLOW_CONTRACTS_VERSION` | `0.4.0` | Pinned contracts version |
+| `NEOFLOW_CONTRACTS_CACHE_DIR` | OS user cache | Root for runtime-fetched contracts |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | Connection pool limit |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | Database connection timeout |
 | `NEOFLOW_REDIS_PREFIX` | `neoflow` | Redis key prefix |

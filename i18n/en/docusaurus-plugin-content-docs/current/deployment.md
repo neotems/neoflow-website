@@ -17,21 +17,22 @@ description: NeoFlow builds, container images, Compose, environment variables, g
 ## 1. Build
 
 ```bash
-make build
+make build   # runs go run ./cmd/contractsync first to fetch and verify contracts, then builds
 # equivalent to
+go run ./cmd/contractsync --version 0.4.0 --base-url https://contracts.helpenx.com --if-missing
 go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
   -X github.com/neopen/neoflow/internal/version.Commit=... \
   -X github.com/neopen/neoflow/internal/version.BuildDate=..." \
   -o bin/neoflow ./cmd/neoflow
 ```
 
-The artifact is a single static binary with Shared Contracts embedded and no runtime dependencies.
+The artifact is a single static binary whose Shared Contracts are fetched, verified, and embedded at build time from `https://contracts.helpenx.com`; packaged artifacts need no network access or external contract directory at runtime.
 
 ## 2. Runtime Prerequisites
 
 - Go 1.26+ (build only; see `go.mod`).
-- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) are embedded in the binary (public Community contract bundle; 92 Schemas in the default NeoFlow profile), so no contract repository checkout or sibling directory is required.
-- Set `NEOFLOW_CONTRACTS_DIR` only to override with an external directory while preserving the relative `schemas/` and `profiles/` layout; in that case a contract load failure at startup is fatal and the process exits.
+- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) are not committed to the repository: packaged artifacts (`make build`, Docker images, GoReleaser archives) fetch, verify, and embed the pinned bundle from the versioned site at build time (public Community contract bundle; 92 Schemas in the default NeoFlow profile), so no contract repository checkout or sibling directory is required.
+- Source `go run` or binaries built without an embedded bundle fetch the pinned version from the same site into a local cache at startup (`NEOFLOW_CONTRACTS_CACHE_DIR` overrides the cache root) and reuse it after verification. When `NEOFLOW_CONTRACTS_DIR` is explicitly set, the external directory takes precedence and no site fetch occurs; keep the relative `schemas/` and `profiles/` layout, and a load failure at startup is fatal.
 - Real execution-plane integration uses NeoTask 2.0's optional `neotask[flow]` subpackage (pending release; 1.x remains independently usable); cross-plane messages are pinned to Shared Contracts 0.4.0. The current end-to-end path uses Redis Streams.
 - The `neoflow` consumer profile is loaded by default; to load all embedded Schemas, leave `NEOFLOW_CONTRACTS_PROFILE` empty.
 - Optional: PostgreSQL. Without a DSN the process still starts, but `/readyz` does not include the database check.
@@ -47,7 +48,7 @@ Production recommendations:
 
 - Inject sensitive values (DSN) through environment variables; never bake secrets into the image.
 - Explicitly set `NEOFLOW_ENV=production` and `NEOFLOW_LOG_LEVEL=info`.
-- Use the embedded contracts by default; set `NEOFLOW_CONTRACTS_DIR` to a read-only mount path only when an external override is required.
+- Use the embedded contracts by default; set `NEOFLOW_CONTRACTS_DIR` to a read-only mount path only when an external override is required. For source runs without an embedded bundle, point `NEOFLOW_CONTRACTS_CACHE_DIR` at a persistent volume to reuse the verified cache.
 
 ## 4. Container Image
 
@@ -61,7 +62,7 @@ Image properties:
 - Multi-arch: `linux/amd64`, `linux/arm64`
 - Tags: `0.3.1`, `0.3`, `latest`, `sha-<commit>` (historical versions remain pullable)
 - `0.3.1` is the current patch release (2026-12-25), fixing embedded contracts and Docker/Compose startup
-- Build stage: `golang:1.27-alpine`, cross-compiled on the build platform with `CGO_ENABLED=0`, `-trimpath`, and symbols stripped
+- Build stage: `golang:1.27-alpine`, cross-compiled on the build platform with `CGO_ENABLED=0`, `-trimpath`, and symbols stripped; at build time `contractsync` fetches and verifies the contracts archive from the versioned site before embedding it
 - Runtime stage: `gcr.io/distroless/static-debian12:nonroot`, non-root user, binary only
 - Listens on `:8080` by default; uses the embedded Shared Contracts v0.4.0 by default
 - No contract directory mount is required; both `docker run` and Compose start with zero contract configuration
@@ -172,7 +173,7 @@ The container orchestrator must guarantee a termination grace period longer than
 - The same Release also triggers `.github/workflows/publish-image.yml`, which builds multi-arch images once and pushes them to both GHCR (`ghcr.io/neopen/neoflow`) and Docker Hub (`docker.io/neotems/neoflow`) for `linux/amd64` and `linux/arm64`, tagged `X.Y.Z`, `X.Y`, `latest`, and `sha-<commit>`.
 - The GHCR package is public and supports anonymous pulls; GitHub does not support making a public package private again.
 - To replay a specific tag, manually run the Release workflow and enter the existing tag; to replay an image, use `gh workflow run publish-image.yml -f tag=vX.Y.Z -f latest=false`.
-- Ensure CI is fully green before releasing. The repository must configure the Secrets listed in [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets): `RELEASE_PLEASE_TOKEN`, `DOCKERHUB_USERNAME`, and `DOCKERHUB_TOKEN`; the Docker Hub credentials need push access to the `neotems` organization, and no `DOCKERHUB_NAMESPACE` variable is required. CI downloads the public contracts release and verifies embedded bundle consistency; no private token is required.
+- Ensure CI is fully green before releasing. The repository must configure the Secrets listed in [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets): `RELEASE_PLEASE_TOKEN`, `DOCKERHUB_USERNAME`, and `DOCKERHUB_TOKEN`; the Docker Hub credentials need push access to the `neotems` organization, and no `DOCKERHUB_NAMESPACE` variable is required. CI and release builds run `go run ./cmd/contractsync` to fetch and verify the archive from the public versioned contracts site; no private token is required.
 
 ## 8. Current Limitations
 
@@ -188,7 +189,7 @@ The container orchestrator must guarantee a termination grace period longer than
 
 ## Notes and Recommendations
 
-- Binaries and images embed Shared Contracts v0.4.0 by default, so no contract repository checkout or external directory mount is required; an external directory is loaded only when `NEOFLOW_CONTRACTS_DIR` is explicitly set, and a load failure is fatal.
+- Packaged binaries and images fetch and embed Shared Contracts v0.4.0 at build time from the versioned site, so no contract repository checkout or external directory mount is required at runtime; source builds without an embedded bundle fetch and cache the pinned version at startup, and an external directory is loaded only when `NEOFLOW_CONTRACTS_DIR` is explicitly set (a load failure is fatal).
 - The image has no shell, so troubleshoot via logs and probes and do not `docker exec` into the container.
 - Inject sensitive values (DSN) via environment variables and never bake secrets into the image; explicitly set `NEOFLOW_ENV=production` and `NEOFLOW_LOG_LEVEL=info`.
 - The container termination grace period must be longer than `NEOFLOW_SHUTDOWN_TIMEOUT`.

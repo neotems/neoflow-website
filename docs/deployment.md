@@ -17,21 +17,22 @@ description: NeoFlow 构建、容器镜像、Compose、环境变量、优雅关�
 ## 1. 构建
 
 ```bash
-make build
+make build   # 先通过 go run ./cmd/contractsync 拉取并校验契约包，再构建
 # 等价于
+go run ./cmd/contractsync --version 0.4.0 --base-url https://contracts.helpenx.com --if-missing
 go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
   -X github.com/neopen/neoflow/internal/version.Commit=... \
   -X github.com/neopen/neoflow/internal/version.BuildDate=..." \
   -o bin/neoflow ./cmd/neoflow
 ```
 
-产物为单文件静态二进制，内嵌 Shared Contracts，无运行时依赖。
+产物为单文件静态二进制，构建期从 `https://contracts.helpenx.com` 拉取并校验后内嵌 Shared Contracts，运行期无网络与外部契约目录依赖。
 
 ## 2. 运行前提
 
 - Go 1.26+（仅构建需要，以 `go.mod` 为准）。
-- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) 已内嵌到二进制（公开 Community 契约包，NeoFlow 默认画像 92 个 Schema），无需克隆契约仓库或准备同级目录。
-- 仅在需要外部覆盖时设置 `NEOFLOW_CONTRACTS_DIR`，并保留 `schemas/` 与 `profiles/` 的相对结构；此时契约加载失败属于致命错误，进程退出。
+- [Shared Contracts v0.4.0](https://contracts.helpenx.com/) 不提交进仓库：打包产物（`make build`、Docker 镜像、GoReleaser 发布包）在构建时从版本化站点拉取并校验后内嵌（公开 Community 契约包，NeoFlow 默认画像 92 个 Schema），无需克隆契约仓库或准备同级目录。
+- 源码直接 `go run` 或未内嵌契约的二进制会在启动时从同一站点拉取固定版本到本地缓存（`NEOFLOW_CONTRACTS_CACHE_DIR` 可覆盖缓存路径），缓存校验通过后复用；显式设置 `NEOFLOW_CONTRACTS_DIR` 时优先从外部目录加载，不再访问站点，保留 `schemas/` 与 `profiles/` 相对结构，加载失败属于致命错误，进程退出。
 - 真实执行面接入使用 NeoTask 2.0 的可选子包 `neotask[flow]`（待正式发布；1.x 保持独立可用）；跨面消息固定 Shared Contracts 0.4.0。当前端到端链路使用 Redis Streams。
 - 默认加载 `neoflow` 消费者画像；如需加载全部内嵌 Schema，将 `NEOFLOW_CONTRACTS_PROFILE` 置空。
 - 可选：PostgreSQL。未配置 DSN 时进程可启动，但 `/readyz` 不包含数据库检查。
@@ -47,7 +48,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 
 - 使用环境变量注入敏感值（DSN），不把密钥写入镜像。
 - 显式设置 `NEOFLOW_ENV=production` 与 `NEOFLOW_LOG_LEVEL=info`。
-- 默认直接使用内嵌契约；确需外部覆盖时才将 `NEOFLOW_CONTRACTS_DIR` 指向只读挂载路径。
+- 默认直接使用内嵌契约；确需外部覆盖时才将 `NEOFLOW_CONTRACTS_DIR` 指向只读挂载路径。源码无内嵌包运行时可设置 `NEOFLOW_CONTRACTS_CACHE_DIR` 指向持久卷以复用已校验缓存。
 
 ## 4. 容器镜像
 
@@ -61,7 +62,7 @@ go build -ldflags "-X github.com/neopen/neoflow/internal/version.Version=... \
 - 多架构：`linux/amd64`、`linux/arm64`
 - 标签：`0.3.1`、`0.3`、`latest`、`sha-<commit>`（历史版本仍可拉取）
 - `0.3.1` 为当前补丁版本（2026-12-25），修复内嵌契约与 Docker/Compose 启动问题
-- 构建阶段：`golang:1.27-alpine`，在构建平台交叉编译，`CGO_ENABLED=0`、`-trimpath`、剥离符号
+- 构建阶段：`golang:1.27-alpine`，在构建平台交叉编译，`CGO_ENABLED=0`、`-trimpath`、剥离符号；构建时通过 `contractsync` 从版本化契约站点拉取并校验契约包后内嵌
 - 运行阶段：`gcr.io/distroless/static-debian12:nonroot`，非 root 用户，仅包含二进制
 - 默认监听 `:8080`，默认使用内嵌 Shared Contracts v0.4.0
 - 镜像无需挂载契约目录；`docker run` 与 Compose 均可零配置启动
@@ -172,7 +173,7 @@ docker compose down -v    # 同时删除 PostgreSQL/Redis 数据，谨慎使用
 - 同一个 Release 也会触发 `.github/workflows/publish-image.yml`，构建一次多架构镜像并同时推送到 GHCR（`ghcr.io/neopen/neoflow`）与 Docker Hub（`docker.io/neotems/neoflow`），支持 `linux/amd64` 与 `linux/arm64`，标签为 `X.Y.Z`、`X.Y`、`latest` 与 `sha-<commit>`。
 - GHCR 包为公开包，支持匿名拉取；GitHub 不支持公开包改回私有。
 - 需要回放某个 Tag 时，手动运行 Release 工作流并填写已有 Tag；镜像回放使用 `gh workflow run publish-image.yml -f tag=vX.Y.Z -f latest=false`。
-- 发布前确保 CI 全绿。仓库需配置 [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets) 中列出的 Secrets：`RELEASE_PLEASE_TOKEN`、`DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`；Docker Hub 凭据需具备 `neotems` 组织的推送权限，无需 `DOCKERHUB_NAMESPACE`。CI 下载公开契约 Release 并校验内嵌契约包一致性，无需私有 token。
+- 发布前确保 CI 全绿。仓库需配置 [CONTRIBUTING.md](https://github.com/neopen/neoflow/blob/main/CONTRIBUTING.md#ci-secrets) 中列出的 Secrets：`RELEASE_PLEASE_TOKEN`、`DOCKERHUB_USERNAME`、`DOCKERHUB_TOKEN`；Docker Hub 凭据需具备 `neotems` 组织的推送权限，无需 `DOCKERHUB_NAMESPACE`。CI 与发布构建通过 `go run ./cmd/contractsync` 从公开的版本化契约站点拉取并校验归档，无需私有 token。
 
 ## 8. 当前限制
 
@@ -188,7 +189,7 @@ docker compose down -v    # 同时删除 PostgreSQL/Redis 数据，谨慎使用
 
 ## 注意事项与建议
 
-- 二进制与镜像默认内嵌 Shared Contracts v0.4.0，无需克隆契约仓库或挂载外部目录；显式设置 `NEOFLOW_CONTRACTS_DIR` 时才从外部目录加载，加载失败属于致命错误。
+- 打包产物（二进制与镜像）构建时从版本化站点拉取并内嵌 Shared Contracts v0.4.0，运行期无外部依赖，无需克隆契约仓库或挂载外部目录；源码未内嵌包时运行期拉取并缓存固定版本；显式设置 `NEOFLOW_CONTRACTS_DIR` 时优先从外部目录加载，加载失败属于致命错误。
 - 镜像内无 shell，排障依赖日志与探针，不要 `docker exec` 进入容器。
 - 敏感值（DSN）通过环境变量注入，不写入镜像；显式设置 `NEOFLOW_ENV=production` 与 `NEOFLOW_LOG_LEVEL=info`。
 - 容器 termination grace period 必须大于 `NEOFLOW_SHUTDOWN_TIMEOUT`。

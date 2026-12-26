@@ -31,9 +31,14 @@ database:
   max_conns: 10
   connect_timeout: 5s
 contracts:
-  # Leave empty to use the embedded Shared Contracts v0.4.0; set a directory only to override.
+  # Leave empty to prefer the embedded Shared Contracts v0.4.0; without an embedded bundle, fetch and cache by base_url/version.
+  # Set a directory to override with external files.
   dir: ""
   profile: neoflow
+  base_url: https://contracts.helpenx.com
+  version: 0.4.0
+  # Leave empty to use the OS user cache (<cache>/neoflow/contracts/v<version>).
+  cache_dir: ""
 transport:
   redis:
     url: redis://redis:6379/0
@@ -70,8 +75,11 @@ transport:
 | `NEOFLOW_DB_DSN` | empty | PostgreSQL DSN; when empty, database APIs and loops are disabled |
 | `NEOFLOW_DB_MAX_CONNS` | `10` | Connection pool limit, `1`–`1000` |
 | `NEOFLOW_DB_CONNECT_TIMEOUT` | `5s` | Connection timeout |
-| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external Schema directory; empty uses the embedded Shared Contracts `v0.4.0` |
+| `NEOFLOW_CONTRACTS_DIR` | empty | Optional external Schema directory; overrides the embedded and fetched bundle |
 | `NEOFLOW_CONTRACTS_PROFILE` | `neoflow` | Consumer profile |
+| `NEOFLOW_CONTRACTS_BASE_URL` | `https://contracts.helpenx.com` | Versioned contracts site used by build-time sync and runtime cache fetch |
+| `NEOFLOW_CONTRACTS_VERSION` | `0.4.0` | Pinned contracts version; never tracks `latest` |
+| `NEOFLOW_CONTRACTS_CACHE_DIR` | OS user cache | Root for runtime-fetched contracts; final directory is `<cache>/v<version>` |
 
 ### Redis Streams
 
@@ -95,7 +103,8 @@ transport:
 
 The following are validated before startup:
 
-- `environment` and `server.addr` are non-empty; `contracts.dir` may be empty (empty uses the embedded contracts).
+- `environment` and `server.addr` are non-empty; `contracts.dir` may be empty (empty prefers the embedded contracts and falls back to the site when no bundle is embedded).
+- `contracts.base_url` must be an `http`/`https` URL, and `contracts.version` must use `X.Y.Z`.
 - All timeouts are positive.
 - The log level is one of the four enumerated values.
 - `database.max_conns` is within `1`–`1000`.
@@ -108,7 +117,7 @@ Any failed constraint prevents startup with no degradation.
 
 | Scenario | Required configuration | Behavior |
 |---|---|---|
-| Probes/contract checks only | No DSN | Uses embedded contracts; no database APIs or scheduling loops |
+| Probes/contract checks only | No DSN | Uses the embedded bundle (or fetches and caches it when none is embedded); no database APIs or scheduling loops |
 | Full local control plane | DSN + Redis | All APIs, consumption, and background loops |
 | API mode without Redis | DSN only | Definition/Run APIs are available; no cross-service messages |
 | Redis without DSN | — | Startup fails: `redis transport requires a database dsn` |
@@ -116,14 +125,14 @@ Any failed constraint prevents startup with no degradation.
 ## 5. Changes and Restarts
 
 - After changing environment variables or YAML, the process must be restarted; hot reload is not supported.
-- The embedded contract version is fixed at build time; when an external `NEOFLOW_CONTRACTS_DIR` is set, it is loaded once at startup and updates require a restart.
+- Packaged artifacts embed a contract version fetched and pinned from the versioned site at build time; source builds without an embedded bundle fetch by `base_url`/`version` into the cache, or you can set an external `NEOFLOW_CONTRACTS_DIR`. Contracts are loaded once at startup and updates require a restart.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 
 ## Notes and Recommendations
 
 - Priority is defaults < YAML (`NEOFLOW_CONFIG`) < environment variables; YAML is strictly validated and unknown fields prevent startup.
 - Any failed validation constraint prevents startup with no degradation; configuring Redis without a DSN fails startup.
-- After changing environment variables or YAML, the process must be restarted; hot reload is not supported. External contracts are loaded at startup, while the embedded bundle is used by default.
+- After changing environment variables or YAML, the process must be restarted; hot reload is not supported. External contracts are loaded at startup; the embedded bundle is preferred, falling back to fetch-and-cache when none is embedded.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 
 Related: [Deployment](deployment.md), [Operations Manual](operations.md), [Quick Start](quickstart.md).
