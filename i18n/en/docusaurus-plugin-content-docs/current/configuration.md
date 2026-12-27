@@ -124,7 +124,10 @@ Any failed constraint prevents startup with no degradation.
 
 ## 5. Changes and Restarts
 
-- After changing environment variables or YAML, the process must be restarted; hot reload is not supported.
+:::warning Configuration changes require a restart
+After changing environment variables or YAML, the process must be restarted; hot reload is not supported.
+:::
+
 - Packaged artifacts embed a contract version fetched and pinned from the versioned site at build time; source builds without an embedded bundle fetch by `base_url`/`version` into the cache, or you can set an external `NEOFLOW_CONTRACTS_DIR`. Contracts are loaded once at startup and updates require a restart.
 - Before production changes, confirm in staging that `contract_schemas` in `/version` matches expectations.
 

@@ -88,7 +88,9 @@ Worker 收到 `execution.assign` 后必须：
 | 取消 | 撤销活动授权并下发控制指令 | 运行进入取消流程 |
 | 暂停 | 保留授权但停止推进 | 结果完成后进入 `PAUSED` |
 
+:::warning 旧代际一律拒绝
 过期或撤销不是“尽力而为”：结果校验会拒绝非当前 `execution_id` 或旧 `fencing_token` 的提交，旧 Worker 恢复通信也不能重新获得旧授权。
+:::
 
 ## 7. 控制指令与代际
 
@@ -98,7 +100,9 @@ Worker 收到 `execution.assign` 后必须：
 - `PAUSE`：在安全点暂停；控制面等待 ACK/结果后进入 `PAUSED`。
 - `RESUME`：恢复暂停的执行。
 
+:::danger 控制失败 fail-closed
 拒绝、失败或超过 `apply_deadline_at` 未生效时，控制面 fail-closed 终止运行，避免“指令已发但执行面继续跑”的不可控状态。
+:::
 
 ## 8. 排障要点
 

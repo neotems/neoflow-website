@@ -88,7 +88,9 @@ When no sandbox instance is available, a `sandbox admission denied` log is recor
 | `policy_digest` does not match the dispatched policy | Reject the result and record a security anomaly |
 | Proof does not match the authorization/task | Reject the result |
 
+:::warning No automatic downgrade retry
 A proof failure does not trigger an automatic fallback to "retry on a different Worker"; whether manual handling applies is determined by the run policy.
+:::
 
 ## 6. Operational recommendations
 

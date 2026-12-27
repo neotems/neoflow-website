@@ -124,7 +124,9 @@ sequenceDiagram
 | `NEOFLOW_REDIS_DELIVERY_BATCH` | `16` | 单次读取/回收批量 |
 | `NEOFLOW_REDIS_MAX_DELIVERIES` | `5` | 超过后进入死信 |
 
+:::warning Redis 传输依赖数据库
 启用 Redis 传输必须同时配置 `NEOFLOW_DB_DSN`，因为实例注册与 Inbox 去重依赖 PostgreSQL。Redis 连通性纳入 `/readyz`；Redis 不可用时进程不退出，消费循环退避重连，恢复后继续消费。
+:::
 
 ## 7. 扩展其他传输
 1. 在 `internal/infrastructure/` 新增适配器并实现 `ports.Transport`。

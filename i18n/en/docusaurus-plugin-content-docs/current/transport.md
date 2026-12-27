@@ -124,7 +124,9 @@ Registration has no dedicated response; the execution plane confirms whether reg
 | `NEOFLOW_REDIS_DELIVERY_BATCH` | `16` | Read/reclaim batch size per iteration |
 | `NEOFLOW_REDIS_MAX_DELIVERIES` | `5` | Messages beyond this go to the dead letter stream |
 
+:::warning Redis transport requires a database
 Enabling the Redis transport requires `NEOFLOW_DB_DSN` as well, because instance registration and Inbox deduplication depend on PostgreSQL. Redis connectivity is part of `/readyz`; when Redis is unavailable the process does not exit, the consumption loop reconnects with backoff, and consumption resumes after recovery.
+:::
 
 ## 7. Adding Other Transports
 1. Add an adapter under `internal/infrastructure/` and implement `ports.Transport`.

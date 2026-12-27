@@ -88,7 +88,9 @@ The approved expiry does not exceed `now + 5m` (maximum renewal window); repeate
 | Cancel | Revoke the active authorization and issue control commands | Run enters the cancellation flow |
 | Pause | Keep the authorization but stop progress | Enter `PAUSED` after the result completes |
 
+:::warning Old generations are always rejected
 Expiry or revocation is not "best effort": result validation rejects submissions with a non-current `execution_id` or a stale `fencing_token`, and an old Worker that reconnects cannot regain the old authorization.
+:::
 
 ## 7. Control commands and generations
 
@@ -98,7 +100,9 @@ Expiry or revocation is not "best effort": result validation rejects submissions
 - `PAUSE`: Pause at a safe point; the control plane enters `PAUSED` after waiting for the ACK/result.
 - `RESUME`: Resume a paused execution.
 
+:::danger Control failures are fail-closed
 If a command is rejected, fails, or has not taken effect by `apply_deadline_at`, the control plane fail-closed terminates the run, avoiding the uncontrollable state where "the command was sent but the execution plane keeps running".
+:::
 
 ## 8. Troubleshooting
 

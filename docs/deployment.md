@@ -75,9 +75,13 @@ docker pull neotems/neoflow:latest
 docker pull ghcr.io/neopen/neoflow:latest
 ```
 
+:::tip 生产环境固定版本
 生产环境建议固定到具体版本（如 `neotems/neoflow:0.3.1`）或 digest。
+:::
 
-> GHCR 包可见性为公开，GitHub 不支持将公开包改回私有（只能删除后重新发布）。不要切换为私有可见性。
+:::warning 镜像可见性
+GHCR 包可见性为公开，GitHub 不支持将公开包改回私有（只能删除后重新发布）。不要切换为私有可见性。
+:::
 
 直接运行（无需克隆契约仓库或挂载目录）：
 

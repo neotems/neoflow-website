@@ -100,7 +100,9 @@ Persistence requirements:
 | Outbox delivery | `FOR UPDATE SKIP LOCKED` |
 | Heartbeat updates | Sequence numbers discard stale messages monotonically; updates carry the expected `revision` and fail on conflict |
 
+:::warning Single source for FencingToken
 FencingToken must come from an atomic database operation; local counters must not be used, and the value must not regress after a process restart.
+:::
 
 ## 5. Migration strategy
 

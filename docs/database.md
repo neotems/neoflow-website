@@ -100,7 +100,9 @@ type OutboxMessage struct {
 | Outbox 投递 | `FOR UPDATE SKIP LOCKED` |
 | 心跳更新 | 序号单调丢弃旧消息，更新携带期望 `revision`，冲突即失败 |
 
+:::warning FencingToken 的唯一来源
 FencingToken 必须来自数据库原子操作，不得使用本地计数器，进程重启后不得回退。
+:::
 
 ## 5. 迁移策略
 

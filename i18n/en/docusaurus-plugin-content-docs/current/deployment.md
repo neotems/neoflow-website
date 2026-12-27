@@ -75,9 +75,13 @@ docker pull neotems/neoflow:latest
 docker pull ghcr.io/neopen/neoflow:latest
 ```
 
+:::tip Pin versions in production
 Pin a specific version (for example `neotems/neoflow:0.3.1`) or digest in production.
+:::
 
-> GHCR package visibility is public; GitHub does not support changing a public package back to private (you can only delete and republish it). Do not switch to private visibility.
+:::warning Image visibility
+GHCR package visibility is public; GitHub does not support changing a public package back to private (you can only delete and republish it). Do not switch to private visibility.
+:::
 
 Direct run (no contract repository checkout or directory mount required):
 

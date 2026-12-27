@@ -136,7 +136,9 @@ go run ./cmd/neoflow outbox replay --all --limit 100
 
 重放会把 `attempts` 归零、`next_attempt_at` 置为当前时间并清空 `last_error` / `dead_lettered_at`，随后由 Outbox 投递循环按正常退避重新投递。重放只对未发布且仍处于死信状态的消息生效，重复执行返回 0；命令需要数据库 DSN，且不修改已发布消息。
 
+:::warning 权威状态在 PostgreSQL
 Redis 只承担传输与缓存，权威状态始终以 PostgreSQL 为准；不要从 Redis 数据推导执行授权或任务状态。
+:::
 
 ## 6. 优雅关闭
 
@@ -169,7 +171,9 @@ Redis 只承担传输与缓存，权威状态始终以 PostgreSQL 为准；不�
 - 无分布式追踪：跨 NeoFlow / NeoTask 的链路无法关联。
 - 无审计日志：状态变更审计依赖未来的 `audit_logs`。
 
+:::note 阶段说明
 以上在 Phase 16 落地。在此之前，排障以结构化日志、探针与基础指标为主要依据。
+:::
 
 ## 注意事项与建议
 

@@ -82,7 +82,9 @@ Common variables:
 go run ./cmd/neoflow migrate
 ```
 
-Startup does not migrate automatically; migrations must be run explicitly. Migrations cover Workflow, runs, nodes, assignments/leases, Worker, Outbox/Inbox, control requests, checkpoints, and recovery records.
+:::warning Migrations must be run explicitly
+Startup does not migrate automatically; migrations cover Workflow, runs, nodes, assignments/leases, Worker, Outbox/Inbox, control requests, checkpoints, and recovery records.
+:::
 
 ## 5. Start the Control Plane
 
@@ -149,7 +151,9 @@ curl -s -X POST http://localhost:8080/v1/workflows/<workflow_id>/runs \
   -H 'X-NeoFlow-Tenant-ID: tenant-1'
 ```
 
+:::note Nothing is dispatched without a Worker
 The entry node in the run view starts as `READY`. When no Worker is registered the scheduler does not dispatch, which is expected behavior; `execution.assign` is only produced after NeoTask 2.0 `neotask[flow]` or a contract-compatible Worker registers. See [HTTP API](api.md) for the run lifecycle and state fields.
+:::
 
 ## 8. Optional: Outbox Dead Letters
 

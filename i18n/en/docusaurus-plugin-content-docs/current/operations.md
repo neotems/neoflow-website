@@ -136,7 +136,9 @@ go run ./cmd/neoflow outbox replay --all --limit 100
 
 Replay resets `attempts` to zero, sets `next_attempt_at` to the current time, and clears `last_error` / `dead_lettered_at`; the Outbox dispatch loop then redelivers with normal backoff. Replay only affects messages that are unpublished and still dead-lettered, and repeated execution returns 0. The command requires a database DSN and does not modify published messages.
 
+:::warning Authoritative state lives in PostgreSQL
 Redis only handles transport and caching; the authoritative state is always PostgreSQL. Do not derive execution authorization or task state from Redis data.
+:::
 
 ## 6. Graceful Shutdown
 
@@ -169,7 +171,9 @@ The orchestrator's termination grace period must be longer than the shutdown tim
 - No distributed tracing: cross NeoFlow / NeoTask traces cannot be correlated.
 - No audit log: state change auditing depends on the future `audit_logs`.
 
+:::note Stage note
 The above will land in Phase 16. Until then, troubleshooting relies primarily on structured logs, probes, and basic metrics.
+:::
 
 ## Notes and Recommendations
 

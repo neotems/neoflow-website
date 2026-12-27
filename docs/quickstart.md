@@ -82,7 +82,9 @@ export NEOFLOW_REDIS_URL='redis://localhost:6379/0'
 go run ./cmd/neoflow migrate
 ```
 
-启动不会自动迁移；迁移必须显式执行。迁移覆盖 Workflow、运行、节点、授权/租约、Worker、Outbox/Inbox、控制请求、检查点与恢复记录。
+:::warning 迁移必须显式执行
+启动不会自动迁移；迁移覆盖 Workflow、运行、节点、授权/租约、Worker、Outbox/Inbox、控制请求、检查点与恢复记录。
+:::
 
 ## 5. 启动控制面
 
@@ -149,7 +151,9 @@ curl -s -X POST http://localhost:8080/v1/workflows/<workflow_id>/runs \
   -H 'X-NeoFlow-Tenant-ID: tenant-1'
 ```
 
+:::note 没有 Worker 时不会派发
 运行视图中的入口节点初始为 `READY`。没有已注册 Worker 时调度器不会派发，这是预期行为；注册 NeoTask 2.0 `neotask[flow]` 或兼容契约的 Worker 后才会产生 `execution.assign`。运行生命周期与状态字段见 [HTTP 接口](api.md)。
+:::
 
 ## 8. 可选：Outbox 死信
 
