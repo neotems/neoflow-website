@@ -1,7 +1,16 @@
+import {useEffect} from 'react';
 import Link from '@docusaurus/Link';
 import Layout from '@theme/Layout';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import styles from './index.module.css';
+
+type QuickLink = {
+  tone: 'blue' | 'teal' | 'violet' | 'amber';
+  tag: string;
+  title: string;
+  description: string;
+  to: string;
+};
 
 type Feature = {
   index: string;
@@ -47,6 +56,10 @@ type Copy = {
     visualBar: string;
     online: string;
     stack: string[];
+  };
+  quickLinks: {
+    label: string;
+    items: QuickLink[];
   };
   capabilities: {
     kicker: string;
@@ -121,7 +134,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
       'HelpenX 分布式工作流控制面：DAG 编排、执行授权、安全恢复与跨面可靠投递，驱动 NeoTask 执行面。',
     hero: {
       eyebrow: 'HelpenX Control Plane',
-      lead: '面向长流程与多 Agent 的分布式工作流控制面。负责 Workflow 生命周期、DAG 编排、执行授权、故障恢复与状态收敛，通过 Shared Contracts 驱动 NeoTask 执行面。',
+      lead: '面向长流程与多 Agent 的分布式工作流控制面。负责 Workflow 生命周期、{{b|DAG 编排}}、{{v|执行授权}}、{{t|故障恢复}}与{{a|状态收敛}}，通过 Shared Contracts 驱动 NeoTask 执行面。',
       meta: ['DAG orchestration', 'Lease & Fencing', 'ReplaySafety', 'Outbox delivery'],
       primary: '快速开始',
       secondary: '阅读文档',
@@ -129,52 +142,85 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
       online: 'v0.3.1 online',
       stack: ['Shared Contracts 0.4.0', 'PostgreSQL', 'Redis Streams'],
     },
+    quickLinks: {
+      label: '快速链接',
+      items: [
+        {
+          tone: 'blue',
+          tag: 'START',
+          title: '快速开始',
+          description: '5 分钟在本地跑通控制面',
+          to: '/docs/quickstart',
+        },
+        {
+          tone: 'teal',
+          tag: 'ARCH',
+          title: '架构设计',
+          description: '控制面、执行面与 Shared Contracts',
+          to: '/docs/architecture',
+        },
+        {
+          tone: 'violet',
+          tag: 'AUTH',
+          title: '执行授权',
+          description: 'Lease、Fencing 与安全恢复',
+          to: '/docs/execution-authorization',
+        },
+        {
+          tone: 'amber',
+          tag: 'ROADMAP',
+          title: '路线图',
+          description: '已交付边界、v0.4 与演进方向',
+          to: '/docs/roadmap',
+        },
+      ],
+    },
     capabilities: {
       kicker: 'Core capabilities',
       title: '把复杂留给控制面',
-      lead: '任务队列无法回答“下一步该运行什么、由谁运行、哪个结果仍然权威”。NeoFlow 把这些决定收敛到一套可验证的控制面。',
+      lead: '任务队列无法回答“下一步该运行什么、由谁运行、哪个结果仍然权威”。NeoFlow 把这些决定收敛到一套{{b|可验证的控制面}}。',
       features: [
         {
           index: '01',
           label: 'Contract-first',
           title: '契约优先',
           description:
-            '所有跨服务消息由 Shared Contracts JSON Schema 校验，当前内嵌 0.4.0（NeoFlow 画像 92 个 Schema）。字段、状态与版本演进都有明确边界，拒绝私自定义。',
+            '所有跨服务消息由 {{k|Shared Contracts JSON Schema}} 校验，当前内嵌 0.4.0（NeoFlow 画像 92 个 Schema）。字段、状态与版本演进都有明确边界，拒绝私自定义。',
         },
         {
           index: '02',
           label: 'Deterministic DAG',
           title: '确定性编排',
           description:
-            '严格校验的 YAML 定义、依赖波次推进、扇出与扇入汇聚。非法 DAG 在入口即被拒绝，固定版本的 Workflow 不可变，不把歧义留到运行时。',
+            '严格校验的 YAML 定义、依赖波次推进、扇出与扇入汇聚。非法 DAG 在入口即被拒绝，{{k|固定版本的 Workflow 不可变}}，不把歧义留到运行时。',
         },
         {
           index: '03',
           label: 'Execution authority',
           title: '授权与代际',
           description:
-            '每次派发在同一事务内创建 Assignment、Lease 与 FencingToken。接受截止、续租、过期回收与旧代际拒绝都在控制面收口。',
+            '每次派发在同一事务内创建 {{k|Assignment}}、{{k|Lease}} 与 {{k|FencingToken}}。接受截止、续租、过期回收与旧代际拒绝都在控制面收口。',
         },
         {
           index: '04',
           label: 'Safe recovery',
           title: '对账与安全恢复',
           description:
-            '心跳失联或 Lease 过期先对账，再按 ReplaySafety 决策：SAFE 自动重排，其余转人工或中止；检查点恢复上下文随新授权下发。',
+            '心跳失联或 Lease 过期先对账，再按 {{k|ReplaySafety}} 决策：SAFE 自动重排，其余转人工或中止；检查点恢复上下文随新授权下发。',
         },
         {
           index: '05',
           label: 'Durable delivery',
           title: '可靠投递',
           description:
-            'PostgreSQL 持有权威状态，Outbox 与业务状态同事务提交；Redis Streams 提供至少一次投递、消费组、ACK 与 Pending 回收，退避重试、死信重放与投递指标可用。',
+            'PostgreSQL 持有权威状态，{{k|Outbox}} 与业务状态同事务提交；{{k|Redis Streams}} 提供至少一次投递、消费组、ACK 与 Pending 回收，退避重试、死信重放与投递指标可用。',
         },
         {
           index: '06',
           label: 'Cross-plane',
           title: '跨面执行接入',
           description:
-            'NeoTask 2.0 的 neotask[flow] 提供四端口、Redis Streams 与 HTTPS Webhook 适配器。5 例真实联调、6 节点双进程 DAG 与 6 类故障矩阵通过，2.0 包待发布。',
+            'NeoTask 2.0 的 {{k|neotask[flow]}} 提供四端口、Redis Streams 与 HTTPS Webhook 适配器。5 例真实联调、6 节点双进程 DAG 与 6 类故障矩阵通过，{{a|2.0 包待发布}}。',
         },
       ],
     },
@@ -199,7 +245,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'DEFINE',
           title: '定义',
           description:
-            '用 YAML 描述节点与依赖；validate 严格校验 DAG、版本与字段，稳定错误码可直接作为 CI 门禁。',
+            '用 YAML 描述节点与依赖；validate 严格校验 {{k|DAG}}、版本与字段，稳定错误码可直接作为 CI 门禁。',
           meta: ['neoflow.io/v1alpha1', '不可变版本'],
         },
         {
@@ -215,7 +261,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'AUTHORIZE',
           title: '授权',
           description:
-            '同一事务创建 Assignment、Lease 与 FencingToken；Worker 在截止前确认，并携带代际在有效期内续租。',
+            '同一事务创建 Assignment、Lease 与 {{k|FencingToken}}；Worker 在截止前确认，并携带代际在有效期内续租。',
           meta: ['Lease 续租', 'FencingToken'],
         },
         {
@@ -223,7 +269,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'EXECUTE',
           title: '执行',
           description:
-            '执行面运行节点并回传进度、检查点与终态；暂停、恢复、取消经受控通道下发，拒绝、失败或超时按 fail-closed 收敛。',
+            '执行面运行节点并回传进度、检查点与终态；暂停、恢复、取消经受控通道下发，拒绝、失败或超时按 {{a|fail-closed}} 收敛。',
           meta: ['neotask[flow]', 'Checkpoint'],
         },
         {
@@ -231,7 +277,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'CONVERGE',
           title: '对账',
           description:
-            '心跳失联、Lease 过期或状态冲突先对账；只有 SAFE 且条件满足才自动重排，其余进入人工 REQUEUE / ABORT 闭环。',
+            '心跳失联、Lease 过期或状态冲突先对账；只有 {{k|SAFE}} 且条件满足才自动重排，其余进入人工 REQUEUE / ABORT 闭环。',
           meta: ['ReplaySafety', '人工闭环'],
         },
       ],
@@ -241,7 +287,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     quickstart: {
       kicker: 'Quick start',
       title: '5 分钟在本地跑通控制面',
-      lead: 'PostgreSQL 保存权威状态，Redis Streams 负责传输，控制面只负责决策。镜像与发布二进制已内嵌 Shared Contracts 0.4.0，首次启动无需克隆契约仓库。',
+      lead: '{{b|PostgreSQL}} 保存权威状态，{{t|Redis Streams}} 负责传输，控制面只负责决策。镜像与发布二进制已内嵌 {{v|Shared Contracts 0.4.0}}，首次启动无需克隆契约仓库。',
       steps: [
         {
           index: '01',
@@ -276,10 +322,10 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'AUTHORITY',
           title: 'Lease + FencingToken',
           description:
-            '每次重排都会生成新的 Assignment、Lease 与 FencingToken；旧 Worker 恢复通信后提交旧 execution_id 或 fencing_token 的结果会被直接拒绝。',
+            '每次重排都会生成新的 Assignment、Lease 与 {{k|FencingToken}}；旧 Worker 恢复通信后提交旧 execution_id 或 fencing_token 的结果会被直接拒绝。',
           points: [
             '派发、接受截止、撤销与过期在控制面统一收口',
-            '续租按 renewal_id 幂等，单次窗口不超过 5 分钟',
+            '续租按 {{k|renewal_id}} 幂等，单次窗口不超过 5 分钟',
             '不提供强制覆盖旧代际的旁路',
           ],
           linkLabel: '查看执行授权',
@@ -289,7 +335,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'RECOVERY',
           title: '先对账，再按 ReplaySafety 决策',
           description:
-            '心跳超时不等于任务失败。控制面先核对授权与执行状态，再根据 Agent 声明的 ReplaySafety 决定自动重排、转人工或中止。',
+            '心跳超时不等于任务失败。控制面先核对授权与执行状态，再根据 Agent 声明的 {{k|ReplaySafety}} 决定自动重排、转人工或中止。',
           points: [
             '仅 SAFE、代际匹配、有重试额度且存在可用 Worker 时自动 REQUEUE',
             'CONDITIONAL / UNSAFE / UNKNOWN 转人工或中止',
@@ -302,7 +348,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'CONSISTENCY',
           title: '权威状态 + 事务性 Outbox',
           description:
-            '业务状态与 Outbox 消息在同一事务提交，由 Dispatcher 投递到 Redis Streams；投递至少一次，消费端以幂等与 ACK 收敛。',
+            '业务状态与 {{k|Outbox}} 消息在同一事务提交，由 Dispatcher 投递到 Redis Streams；投递至少一次，消费端以幂等与 ACK 收敛。',
           points: [
             'Redis 不承担执行授权，丢失后可重建或阻断调度',
             '退避重试、死信查询与重放 CLI 可用',
@@ -316,7 +362,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     architecture: {
       kicker: 'Runtime architecture',
       title: '控制面与执行面各司其职',
-      lead: 'NeoFlow 持有全局决策与权威状态：定义、调度、授权、恢复与投递。NeoTask 负责本地执行、Checkpoint 与结果上报，双方只通过 Shared Contracts 交互。',
+      lead: '{{b|NeoFlow}} 持有全局决策与权威状态：定义、调度、授权、恢复与投递。{{t|NeoTask}} 负责本地执行、Checkpoint 与结果上报，双方只通过 {{v|Shared Contracts}} 交互。',
       edge: {
         label: '接入层',
         nodes: [
@@ -386,7 +432,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     status: {
       kicker: 'Status · v0.3.1 · Shared Contracts 0.4.0',
       title: '可靠执行的控制面已交付，跨面闭环已验收',
-      lead: '控制面 v0.3.1 内嵌 Shared Contracts 0.4.0：定义与调度、Lease/Fencing、取消/暂停/恢复、检查点生命周期、Recovery 与人工闭环、心跳与状态清单对账、Outbox 死信与指标均已可用。NeoTask 2.0 的 neotask[flow] 适配器已实现并通过真实联调，2.0 包待发布；沙箱隔离运行时延后，当前 sandbox_policy fail-closed。',
+      lead: '控制面 v0.3.1 内嵌 Shared Contracts 0.4.0：定义与调度、Lease/Fencing、取消/暂停/恢复、检查点生命周期、Recovery 与人工闭环、心跳与状态清单对账、Outbox 死信与指标均已可用。NeoTask 2.0 的 {{t|neotask[flow]}} 适配器已实现并通过真实联调，{{a|2.0 包待发布}}；沙箱隔离运行时延后，当前 sandbox_policy {{a|fail-closed}}。',
       deliveredTitle: '已交付与已验收',
       delivered: [
         'YAML 定义、不可变版本与无副作用校验',
@@ -417,7 +463,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
       'The HelpenX distributed workflow control plane: DAG orchestration, execution authorization, safe recovery and reliable cross-plane delivery for NeoTask execution.',
     hero: {
       eyebrow: 'HelpenX Control Plane',
-      lead: 'A distributed workflow control plane for long-running, multi-agent systems. It owns the workflow lifecycle, DAG orchestration, execution authorization, recovery and state convergence, driving NeoTask execution through shared contracts.',
+      lead: 'A distributed workflow control plane for long-running, multi-agent systems. It owns the workflow lifecycle, {{b|DAG orchestration}}, {{v|execution authorization}}, {{t|recovery}} and {{a|state convergence}}, driving NeoTask execution through shared contracts.',
       meta: ['DAG orchestration', 'Lease & Fencing', 'ReplaySafety', 'Outbox delivery'],
       primary: 'Quick start',
       secondary: 'Read the docs',
@@ -425,52 +471,85 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
       online: 'v0.3.1 online',
       stack: ['Shared Contracts 0.4.0', 'PostgreSQL', 'Redis Streams'],
     },
+    quickLinks: {
+      label: 'Quick links',
+      items: [
+        {
+          tone: 'blue',
+          tag: 'START',
+          title: 'Quick start',
+          description: 'Run the control plane locally in 5 minutes',
+          to: '/docs/quickstart',
+        },
+        {
+          tone: 'teal',
+          tag: 'ARCH',
+          title: 'Architecture',
+          description: 'Control plane, execution plane and Shared Contracts',
+          to: '/docs/architecture',
+        },
+        {
+          tone: 'violet',
+          tag: 'AUTH',
+          title: 'Execution authority',
+          description: 'Lease, Fencing and safe recovery',
+          to: '/docs/execution-authorization',
+        },
+        {
+          tone: 'amber',
+          tag: 'ROADMAP',
+          title: 'Roadmap',
+          description: 'Delivered scope, v0.4 and what comes next',
+          to: '/docs/roadmap',
+        },
+      ],
+    },
     capabilities: {
       kicker: 'Core capabilities',
       title: 'Leave the complexity to the control plane',
-      lead: 'Task queues cannot answer what should run next, who should run it, or which result is still authoritative. NeoFlow converges those decisions into one verifiable control plane.',
+      lead: 'Task queues cannot answer what should run next, who should run it, or which result is still authoritative. NeoFlow converges those decisions into one {{b|verifiable control plane}}.',
       features: [
         {
           index: '01',
           label: 'Contract-first',
           title: 'Contract-first by construction',
           description:
-            'Every cross-service message is validated by Shared Contracts JSON Schema, currently embedding 0.4.0 (92 schemas in the NeoFlow profile). Fields, states and version evolution have explicit boundaries, and private extensions are rejected.',
+            'Every cross-service message is validated by {{k|Shared Contracts JSON Schema}}, currently embedding 0.4.0 (92 schemas in the NeoFlow profile). Fields, states and version evolution have explicit boundaries, and private extensions are rejected.',
         },
         {
           index: '02',
           label: 'Deterministic DAG',
           title: 'Deterministic orchestration',
           description:
-            'Strictly validated YAML definitions, dependency-wave progression, and fan-out/fan-in convergence. Invalid DAGs are rejected at the gate, and a pinned workflow version is immutable instead of leaving ambiguity for runtime.',
+            'Strictly validated YAML definitions, dependency-wave progression, and fan-out/fan-in convergence. Invalid DAGs are rejected at the gate, and {{k|a pinned workflow version is immutable}} instead of leaving ambiguity for runtime.',
         },
         {
           index: '03',
           label: 'Execution authority',
           title: 'Authorization and generations',
           description:
-            'Every dispatch creates an Assignment, Lease and FencingToken in one transaction. Acceptance deadlines, lease renewals, expiry reclamation and stale-generation rejection are enforced by the control plane.',
+            'Every dispatch creates an {{k|Assignment}}, {{k|Lease}} and {{k|FencingToken}} in one transaction. Acceptance deadlines, lease renewals, expiry reclamation and stale-generation rejection are enforced by the control plane.',
         },
         {
           index: '04',
           label: 'Safe recovery',
           title: 'Reconciliation and safe recovery',
           description:
-            'Lost heartbeats or expired leases are reconciled first, then ReplaySafety decides: SAFE runs are requeued automatically, while the rest go to manual handling or abort. Checkpoint recovery context ships with the new assignment.',
+            'Lost heartbeats or expired leases are reconciled first, then {{k|ReplaySafety}} decides: SAFE runs are requeued automatically, while the rest go to manual handling or abort. Checkpoint recovery context ships with the new assignment.',
         },
         {
           index: '05',
           label: 'Durable delivery',
           title: 'Durable delivery',
           description:
-            'PostgreSQL holds authoritative state and Outbox messages commit in the same transaction; Redis Streams provides at-least-once delivery, consumer groups, ACK and pending reclaim, with backoff retries, dead-letter replay and delivery metrics.',
+            'PostgreSQL holds authoritative state and {{k|Outbox}} messages commit in the same transaction; {{k|Redis Streams}} provides at-least-once delivery, consumer groups, ACK and pending reclaim, with backoff retries, dead-letter replay and delivery metrics.',
         },
         {
           index: '06',
           label: 'Cross-plane',
           title: 'Cross-plane execution',
           description:
-            'NeoTask 2.0 neotask[flow] provides four ports plus Redis Streams and HTTPS Webhook adapters. Five real integration cases, a 6-node two-process DAG and a 6-class fault matrix passed; the 2.0 package is pending release.',
+            'NeoTask 2.0 {{k|neotask[flow]}} provides four ports plus Redis Streams and HTTPS Webhook adapters. Five real integration cases, a 6-node two-process DAG and a 6-class fault matrix passed; {{a|the 2.0 package is pending release}}.',
         },
       ],
     },
@@ -496,7 +575,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'DEFINE',
           title: 'Define',
           description:
-            'Describe nodes and dependencies in YAML; validate strictly checks the DAG, version and fields, with stable error codes usable as a CI gate.',
+            'Describe nodes and dependencies in YAML; validate strictly checks the {{k|DAG}}, version and fields, with stable error codes usable as a CI gate.',
           meta: ['neoflow.io/v1alpha1', 'Immutable version'],
         },
         {
@@ -512,7 +591,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'AUTHORIZE',
           title: 'Authorize',
           description:
-            'Create Assignment, Lease and FencingToken in one transaction; the worker accepts before the deadline and renews with its generation inside the lease window.',
+            'Create Assignment, Lease and {{k|FencingToken}} in one transaction; the worker accepts before the deadline and renews with its generation inside the lease window.',
           meta: ['Lease renewal', 'FencingToken'],
         },
         {
@@ -520,7 +599,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'EXECUTE',
           title: 'Execute',
           description:
-            'The execution plane runs nodes and reports progress, checkpoints and terminal state; pause, resume and cancel go through the control channel, and rejection, failure or timeout converges fail-closed.',
+            'The execution plane runs nodes and reports progress, checkpoints and terminal state; pause, resume and cancel go through the control channel, and rejection, failure or timeout converges {{a|fail-closed}}.',
           meta: ['neotask[flow]', 'Checkpoint'],
         },
         {
@@ -528,7 +607,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'CONVERGE',
           title: 'Reconcile',
           description:
-            'Lost heartbeats, expired leases or state conflicts are reconciled first; only SAFE runs meeting all conditions are requeued automatically, and the rest enter the manual REQUEUE / ABORT loop.',
+            'Lost heartbeats, expired leases or state conflicts are reconciled first; only {{k|SAFE}} runs meeting all conditions are requeued automatically, and the rest enter the manual REQUEUE / ABORT loop.',
           meta: ['ReplaySafety', 'Manual closure'],
         },
       ],
@@ -538,7 +617,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     quickstart: {
       kicker: 'Quick start',
       title: 'Run the control plane locally in 5 minutes',
-      lead: 'PostgreSQL keeps authoritative state, Redis Streams carries delivery and the control plane makes decisions. Images and release binaries embed Shared Contracts 0.4.0, so no contract repository clone is needed on first start.',
+      lead: '{{b|PostgreSQL}} keeps authoritative state, {{t|Redis Streams}} carries delivery and the control plane makes decisions. Images and release binaries embed {{v|Shared Contracts 0.4.0}}, so no contract repository clone is needed on first start.',
       steps: [
         {
           index: '01',
@@ -573,10 +652,10 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'AUTHORITY',
           title: 'Lease + FencingToken',
           description:
-            'Every requeue creates a new Assignment, Lease and FencingToken; when an old worker reconnects, results carrying its old execution_id or fencing_token are rejected outright.',
+            'Every requeue creates a new Assignment, Lease and {{k|FencingToken}}; when an old worker reconnects, results carrying its old execution_id or fencing_token are rejected outright.',
           points: [
             'Dispatch, acceptance deadlines, revocation and expiry are enforced in the control plane',
-            'Renewal is idempotent by renewal_id and capped at a 5-minute window per approval',
+            'Renewal is idempotent by {{k|renewal_id}} and capped at a 5-minute window per approval',
             'There is no bypass to force-overwrite a stale generation',
           ],
           linkLabel: 'Execution authorization',
@@ -586,7 +665,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'RECOVERY',
           title: 'Reconcile first, then decide by ReplaySafety',
           description:
-            'A heartbeat timeout is not a task failure. The control plane reconciles authority and execution state first, then decides to requeue, go manual or abort based on the agent-declared ReplaySafety.',
+            'A heartbeat timeout is not a task failure. The control plane reconciles authority and execution state first, then decides to requeue, go manual or abort based on the agent-declared {{k|ReplaySafety}}.',
           points: [
             'Automatic REQUEUE only for SAFE with matching generation, retry budget and an available worker',
             'CONDITIONAL / UNSAFE / UNKNOWN go manual or abort',
@@ -599,7 +678,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
           label: 'CONSISTENCY',
           title: 'Authoritative state + transactional Outbox',
           description:
-            'Business state and Outbox messages commit in the same transaction and the dispatcher delivers them to Redis Streams; delivery is at-least-once and consumers converge with idempotency and ACK.',
+            'Business state and {{k|Outbox}} messages commit in the same transaction and the dispatcher delivers them to Redis Streams; delivery is at-least-once and consumers converge with idempotency and ACK.',
           points: [
             'Redis never holds execution authority and can be rebuilt or blocked on loss',
             'Backoff retries plus dead-letter query and replay CLI are available',
@@ -613,7 +692,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     architecture: {
       kicker: 'Runtime architecture',
       title: 'Control plane and execution plane, each with a clear role',
-      lead: 'NeoFlow holds global decisions and authoritative state: definitions, scheduling, authorization, recovery and delivery. NeoTask owns local execution, checkpoints and result reporting; the two sides interact only through Shared Contracts.',
+      lead: '{{b|NeoFlow}} holds global decisions and authoritative state: definitions, scheduling, authorization, recovery and delivery. {{t|NeoTask}} owns local execution, checkpoints and result reporting; the two sides interact only through {{v|Shared Contracts}}.',
       edge: {
         label: 'Edge layer',
         nodes: [
@@ -683,7 +762,7 @@ const COPY: Record<'zh-Hans' | 'en', Copy> = {
     status: {
       kicker: 'Status · v0.3.1 · Shared Contracts 0.4.0',
       title: 'The reliable control plane is delivered and the cross-plane loop is validated',
-      lead: 'Control plane v0.3.1 embeds Shared Contracts 0.4.0: definitions and scheduling, Lease/Fencing, cancel/pause/resume, checkpoint lifecycle, Recovery and manual closure, heartbeat and inventory reconciliation, Outbox dead letters and metrics are available. NeoTask 2.0 neotask[flow] is implemented and passed real integration; the 2.0 package is pending release, and the isolated sandbox runtime is deferred with sandbox_policy fail-closed.',
+      lead: 'Control plane v0.3.1 embeds Shared Contracts 0.4.0: definitions and scheduling, Lease/Fencing, cancel/pause/resume, checkpoint lifecycle, Recovery and manual closure, heartbeat and inventory reconciliation, Outbox dead letters and metrics are available. NeoTask 2.0 {{t|neotask[flow]}} is implemented and passed real integration; {{a|the 2.0 package is pending release}}, and the isolated sandbox runtime is deferred with sandbox_policy {{a|fail-closed}}.',
       deliveredTitle: 'Delivered and validated',
       delivered: [
         'YAML definitions, immutable versions and side-effect-free validation',
@@ -723,6 +802,38 @@ const TERMINAL_LINES: {prompt?: string; text: string; comment?: boolean}[] = [
   {comment: true, text: '# readyz: contracts · database · redis'},
 ];
 
+const QUICK_TONE_CLASS: Record<QuickLink['tone'], string> = {
+  blue: styles.quickBlue,
+  teal: styles.quickTeal,
+  violet: styles.quickViolet,
+  amber: styles.quickAmber,
+};
+
+const KEYWORD_CLASS: Record<string, string> = {
+  b: styles.kwBlue,
+  t: styles.kwTeal,
+  v: styles.kwViolet,
+  a: styles.kwAmber,
+  k: styles.kwAccent,
+};
+
+const RICH_TOKEN = /(\{\{[btvak]\|[^}]+\}\})/g;
+const RICH_PART = /^\{\{([btvak])\|([^}]+)\}\}$/;
+
+function renderRich(text: string) {
+  return text.split(RICH_TOKEN).map((part, index) => {
+    const match = part.match(RICH_PART);
+    if (!match) {
+      return part;
+    }
+    return (
+      <span className={`${styles.keyword} ${KEYWORD_CLASS[match[1]]}`} key={index}>
+        {match[2]}
+      </span>
+    );
+  });
+}
+
 export default function Home() {
   const {i18n} = useDocusaurusContext();
   const t = COPY[i18n.currentLocale === 'en' ? 'en' : 'zh-Hans'];
@@ -730,6 +841,33 @@ export default function Home() {
     {comment: true, text: t.quickstart.terminalComment},
     ...TERMINAL_LINES,
   ];
+
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (nodes.length === 0) {
+      return;
+    }
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !('IntersectionObserver' in window)
+    ) {
+      nodes.forEach((node) => node.classList.add(styles.revealVisible));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(styles.revealVisible);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {rootMargin: '0px 0px -8% 0px', threshold: 0.08},
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <Layout title={t.metaTitle} description={t.metaDescription}>
@@ -741,7 +879,7 @@ export default function Home() {
               {t.hero.eyebrow}
             </span>
             <h1 className={styles.title}>NeoFlow</h1>
-            <p className={styles.lead}>{t.hero.lead}</p>
+            <p className={styles.lead}>{renderRich(t.hero.lead)}</p>
             <ul className={styles.meta}>
               {t.hero.meta.map((item) => (
                 <li key={item}>{item}</li>
@@ -843,6 +981,30 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        <div className={`container ${styles.quickLinksWrap}`}>
+          <div className={styles.quickLinksHead}>
+            <span className={styles.quickLinksLabel}>{t.quickLinks.label}</span>
+          </div>
+          <nav className={styles.quickLinks} aria-label={t.quickLinks.label}>
+            {t.quickLinks.items.map((item) => (
+              <Link
+                className={`${styles.quickLink} ${QUICK_TONE_CLASS[item.tone]}`}
+                to={item.to}
+                key={item.tag}
+              >
+                <span className={styles.quickLinkTop}>
+                  <span className={styles.quickLinkTag}>{item.tag}</span>
+                  <span className={styles.quickLinkArrow} aria-hidden="true">
+                    →
+                  </span>
+                </span>
+                <strong>{item.title}</strong>
+                <span className={styles.quickLinkDesc}>{item.description}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
       </header>
 
       <main>
@@ -851,10 +1013,10 @@ export default function Home() {
             <div className={styles.sectionHeader}>
               <p className={styles.kicker}>{t.capabilities.kicker}</p>
               <h2 className={styles.sectionTitle}>{t.capabilities.title}</h2>
-              <p className={styles.sectionLead}>{t.capabilities.lead}</p>
+              <p className={styles.sectionLead}>{renderRich(t.capabilities.lead)}</p>
             </div>
 
-            <div className={styles.features}>
+            <div className={`${styles.features} ${styles.reveal}`} data-reveal>
               {t.capabilities.features.map((feature) => (
                 <article className={styles.feature} key={feature.index}>
                   <div className={styles.featureTop}>
@@ -862,7 +1024,7 @@ export default function Home() {
                     <span className={styles.featureLabel}>{feature.label}</span>
                   </div>
                   <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
+                  <p>{renderRich(feature.description)}</p>
                 </article>
               ))}
             </div>
@@ -871,7 +1033,7 @@ export default function Home() {
 
         <section className={styles.proofSection}>
           <div className="container">
-            <div className={styles.proofGrid}>
+            <div className={`${styles.proofGrid} ${styles.reveal}`} data-reveal>
               {t.proof.items.map((proof) => (
                 <div className={styles.proof} key={proof.label}>
                   <span className={styles.proofValue}>{proof.value}</span>
@@ -893,10 +1055,10 @@ export default function Home() {
             <div className={styles.sectionHeader}>
               <p className={styles.kicker}>{t.lifecycle.kicker}</p>
               <h2 className={styles.sectionTitle}>{t.lifecycle.title}</h2>
-              <p className={styles.sectionLead}>{t.lifecycle.lead}</p>
+              <p className={styles.sectionLead}>{renderRich(t.lifecycle.lead)}</p>
             </div>
 
-            <div className={styles.lifecycleGrid}>
+            <div className={`${styles.lifecycleGrid} ${styles.reveal}`} data-reveal>
               {t.lifecycle.steps.map((step) => (
                 <article className={styles.lifeStep} key={step.index}>
                   <div className={styles.lifeStepTop}>
@@ -904,7 +1066,7 @@ export default function Home() {
                     <span className={styles.lifeStepLabel}>{step.label}</span>
                   </div>
                   <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                  <p>{renderRich(step.description)}</p>
                   <ul className={styles.lifeStepMeta}>
                     {step.meta.map((item) => (
                       <li key={item}>{item}</li>
@@ -923,11 +1085,11 @@ export default function Home() {
 
         <section className={styles.quickstartSection}>
           <div className="container">
-            <div className={styles.quickstartPanel}>
+            <div className={`${styles.quickstartPanel} ${styles.reveal}`} data-reveal>
               <div className={styles.quickCopy}>
                 <p className={styles.kicker}>{t.quickstart.kicker}</p>
                 <h2 className={styles.quickTitle}>{t.quickstart.title}</h2>
-                <p className={styles.quickLead}>{t.quickstart.lead}</p>
+                <p className={styles.quickLead}>{renderRich(t.quickstart.lead)}</p>
 
                 <ol className={styles.quickSteps}>
                   {t.quickstart.steps.map((step) => (
@@ -935,7 +1097,7 @@ export default function Home() {
                       <span className={styles.quickStepIndex}>{step.index}</span>
                       <div>
                         <strong>{step.title}</strong>
-                        <p>{step.description}</p>
+                        <p>{renderRich(step.description)}</p>
                       </div>
                     </li>
                   ))}
@@ -1003,18 +1165,18 @@ export default function Home() {
             <div className={styles.sectionHeader}>
               <p className={styles.kicker}>{t.mechanisms.kicker}</p>
               <h2 className={styles.sectionTitle}>{t.mechanisms.title}</h2>
-              <p className={styles.sectionLead}>{t.mechanisms.lead}</p>
+              <p className={styles.sectionLead}>{renderRich(t.mechanisms.lead)}</p>
             </div>
 
-            <div className={styles.mechanismsGrid}>
+            <div className={`${styles.mechanismsGrid} ${styles.reveal}`} data-reveal>
               {t.mechanisms.items.map((item) => (
                 <article className={styles.mechanism} key={item.label}>
                   <span className={styles.mechanismLabel}>{item.label}</span>
                   <h3>{item.title}</h3>
-                  <p className={styles.mechanismDesc}>{item.description}</p>
+                  <p className={styles.mechanismDesc}>{renderRich(item.description)}</p>
                   <ul className={styles.mechanismPoints}>
                     {item.points.map((point) => (
-                      <li key={point}>{point}</li>
+                      <li key={point}>{renderRich(point)}</li>
                     ))}
                   </ul>
                   <Link className={styles.mechanismLink} to={item.linkTo}>
@@ -1032,11 +1194,11 @@ export default function Home() {
             <div className={styles.sectionHeader}>
               <p className={styles.kicker}>{t.architecture.kicker}</p>
               <h2 className={styles.sectionTitle}>{t.architecture.title}</h2>
-              <p className={styles.sectionLead}>{t.architecture.lead}</p>
+              <p className={styles.sectionLead}>{renderRich(t.architecture.lead)}</p>
             </div>
 
-            <div className={styles.architectureBoard}>
-              <div className={styles.archColumn}>
+            <div className={`${styles.architectureBoard} ${styles.reveal}`} data-reveal>
+              <div className={`${styles.archColumn} ${styles.archEdge}`}>
                 <span className={styles.archLabel}>{t.architecture.edge.label}</span>
                 {t.architecture.edge.nodes.map(([name, desc]) => (
                   <div className={styles.archNode} key={name}>
@@ -1060,7 +1222,7 @@ export default function Home() {
 
               <div className={styles.archArrow} aria-hidden="true">→</div>
 
-              <div className={styles.archColumn}>
+              <div className={`${styles.archColumn} ${styles.archExec}`}>
                 <span className={styles.archLabel}>{t.architecture.exec.label}</span>
                 {t.architecture.exec.nodes.map(([name, desc]) => (
                   <div className={styles.archNode} key={name}>
@@ -1093,7 +1255,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className={styles.docsGrid}>
+            <div className={`${styles.docsGrid} ${styles.reveal}`} data-reveal>
               {t.docs.items.map((item) => (
                 <Link className={styles.docCard} to={item.to} key={item.title}>
                   <span className={styles.docRole}>{item.role}</span>
@@ -1110,11 +1272,11 @@ export default function Home() {
         </section>
 
         <section className={styles.statusSection}>
-          <div className={`container ${styles.statusPanel}`}>
+          <div className={`container ${styles.statusPanel} ${styles.reveal}`} data-reveal>
             <div>
               <p className={styles.kicker}>{t.status.kicker}</p>
               <h2 className={styles.statusTitle}>{t.status.title}</h2>
-              <p className={styles.statusLead}>{t.status.lead}</p>
+              <p className={styles.statusLead}>{renderRich(t.status.lead)}</p>
             </div>
             <div className={styles.statusLinks}>
               {t.status.links.map((link) => (
