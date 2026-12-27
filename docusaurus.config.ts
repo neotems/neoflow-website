@@ -76,10 +76,16 @@ const config: Config = {
       },
       items: [
         {
-          type: 'docSidebar',
-          sidebarId: 'docs',
+          to: '/',
+          label: '首页',
           position: 'left',
+          activeBaseRegex: '^/(en/)?$',
+        },
+        {
+          to: '/docs',
           label: '文档',
+          position: 'left',
+          activeBaseRegex: '^/(en/)?docs(?!/(quickstart|roadmap))',
         },
         {
           to: '/docs/quickstart',
