@@ -49,7 +49,7 @@
   grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
   gap: clamp(2.75rem, 6vw, 5.75rem);
   align-items: center;
-  padding-top: clamp(5rem, 9vw, 8rem);
+  padding-top: clamp(3.25rem, 4.5vw, 3.75rem);
   padding-bottom: clamp(2.75rem, 5vw, 4.5rem);
 }
 
@@ -619,8 +619,8 @@
 }
 
 .section {
-  padding-top: clamp(5rem, 8vw, 7.5rem);
-  padding-bottom: clamp(3rem, 5vw, 4.5rem);
+  padding-top: clamp(3.25rem, 4.5vw, 3.75rem);
+  padding-bottom: clamp(3rem, 4vw, 3.5rem);
 }
 
 .sectionHeader {
@@ -769,7 +769,7 @@
 }
 
 .statusSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
 }
 
 .statusPanel {
@@ -946,7 +946,7 @@
 }
 
 .proofSection {
-  padding: 0 0 clamp(5rem, 8vw, 7.5rem);
+  padding: 0 0 clamp(3.25rem, 4.5vw, 3.75rem);
 }
 
 .proofGrid {
@@ -1027,7 +1027,7 @@
 }
 
 .architectureSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
 }
 
 .architectureBoard {
@@ -1179,7 +1179,7 @@
 }
 
 .lifecycleSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
   border-top: 1px solid var(--nf-border);
   border-bottom: 1px solid var(--nf-border);
   background:
@@ -1320,7 +1320,7 @@
 }
 
 .quickstartSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
 }
 
 .quickstartPanel {
@@ -1521,7 +1521,7 @@
 }
 
 .mechanismsSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
   border-top: 1px solid var(--nf-border);
   border-bottom: 1px solid var(--nf-border);
   background:
@@ -1650,7 +1650,7 @@
 }
 
 .docsSection {
-  padding: clamp(5rem, 8vw, 7.5rem) 0;
+  padding: clamp(3.25rem, 4.5vw, 3.75rem) 0;
   border-top: 1px solid var(--nf-border);
   border-bottom: 1px solid var(--nf-border);
   background:
