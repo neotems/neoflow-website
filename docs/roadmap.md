@@ -6,7 +6,7 @@ description: NeoFlow 版本演进、已交付能力、退出条件与 v0.3 至 v
 # NeoFlow 版本演进路线图
 
 **状态**：当前路线图（对外版）  
-**文档版本**：1.4（2026-12-25 同步 v0.3.1 发布、内嵌契约与 NeoTask 2.0 集成状态）
+**文档版本**：1.5（2026-12-31 同步 Phase 27 / Phase 28 规划与 `SIGNAL` 控制通道任务）
 **契约基线**：HelpenX Shared Contracts 0.4.0  
 **执行接口**：HEPX-SC-INT-002  
 **关联文档**：NeoFlow 仓库 `docs/development-plan.md`（内部）、[architecture.md](architecture.md)、[database.md](database.md)、[deployment.md](deployment.md)
@@ -18,6 +18,7 @@ description: NeoFlow 版本演进、已交付能力、退出条件与 v0.3 至 v
 - **跨面闭环已完成真实验收**：NeoFlow 0.3.x × NeoTask 2.0.x × Shared Contracts 0.4.0 的兼容矩阵与发布门禁已交付；真实执行面链路使用 Redis Streams，NeoTask 同时提供 HTTPS Webhook 适配器（NeoFlow 暂无 Webhook 接收端点）。
 - **沙箱执行面（隔离运行时）延后**：控制面已交付信任级别/沙箱策略透传、调度准入、无匹配实例 fail-closed 与执行证明校验；实际隔离执行由伴随组件或后续版本提供，不作为 v0.3.0 发布阻塞。
 - **v0.4 是下一个关键版本**：补齐输入/输出、结果持久化、运行事件史、持久化定时器、Incident 与 Worker/任务版本兼容。没有这层，复杂 DAG、重放与生产诊断都缺乏数据基础。
+- **数字员工能力对齐与沙箱执行面闭环已排入 Phase 27 / Phase 28（均为规划中）**：Phase 27 覆盖沙箱执行面闭环（`neotask-sandbox` 1.0、flow 桥接与 Linux 跨面 E2E，v0.4）；Phase 28 覆盖 `agent_version`、`on_failure`、run_context、Blackboard/Session bridge、`evaluation-result`/Evals projection、受控反思、budget 契约与跨面 E2E（NF-269 ~ NF-277），并新增 NF-278 补齐 `control-request` `SIGNAL` 下发/ACK/result 路由；跨面任务以 NeoTask 2.x 同步 1.14 core 为前置，不改变 v0.3.1 已交付边界。
 - 1.0 前必须通过四条硬门槛：崩溃一致性、执行语义完整性、运行可诊断性与跨面一致性（见第 10.1 节）。
 - **Redis 同时承担任务/事件传输与缓存**；首个且默认传输采用 Redis Streams，不使用 Pub/Sub 承担任务通道，也不把 MQ 作为并行主线。
 - **PostgreSQL 始终是控制面权威状态**；Redis 只承担传输、缓存、限流与可重建索引，不承担执行授权；MQ/RPC 仅保留 Transport 端口，是否实现由后续需求触发。
@@ -47,12 +48,12 @@ flowchart LR
 | v0.2 | 单控制面、DAG 对接执行面、Redis 传输/缓存的控制面 MVP | 已交付（控制面） |
 | v0.2.1 | NeoTask 执行面接入：真实 consumer/reporter、两实例闭环、跨仓集成测试 | 已并入 v0.3（由 NeoTask 2.0 `neotask[flow]` 交付） |
 | v0.3 | 具备 Lease/Fencing、重启恢复、安全重分配与不可信执行准入能力 | 已发布（0.3.0 / 当前补丁 0.3.1；沙箱执行面延后） |
-| v0.4 | 执行语义与运行历史：输入/输出、结果持久化、事件史、定时器、Incident、Worker 版本 | 规划中 |
-| v0.5 | 复杂 DAG、触发器、人工介入、Artifact 引用、Agent 影子模式 | 规划中 |
-| v0.9 | 多实例 HA、节点健康监控、公平调度、身份与策略、OpenTelemetry、Agent 辅助恢复 | 规划中 |
-| v1.0 | 可上线生产的调度控制面：回填、SLA、多租户、Redis Streams GA | 规划中 |
+| v0.4 | 执行语义与运行历史：输入/输出、结果持久化、事件史、定时器、Incident、Worker 版本；Phase 27 沙箱执行面闭环、Phase 28 `agent_version` 约束 | 规划中 |
+| v0.5 | 复杂 DAG、触发器、人工介入、Artifact 引用、Agent 影子模式；Phase 28 `on_failure`、run_context、Blackboard/Session bridge 与 `SIGNAL` 控制路由 | 规划中 |
+| v0.9 | 多实例 HA、节点健康监控、公平调度、身份与策略、OpenTelemetry、Agent 辅助恢复；Phase 28 budget 契约与成本聚合 | 规划中 |
+| v1.0 | 可上线生产的调度控制面：回填、SLA、多租户、Redis Streams GA；Phase 28 `evaluation-result`、Evals projection、受控反思与数字员工跨面 E2E | 规划中 |
 | v1.x | 规模化调度、按需扩展适配器、受限自治恢复 | 规划中 |
-| v2.0 | 可视化拖拽编排与运行视图 | 规划中 |
+| v2.0 | 可视化拖拽编排与运行视图；Phase 26 内嵌 React 控制台（NF-253 ~ NF-262） | 规划中 |
 
 ### 1.2 不变约束
 
@@ -259,6 +260,20 @@ flowchart LR
 
 不做：条件边、`ANY_SUCCESS`/`N_OF_M`、动态扇出、人工表单与可视化（v0.5/v2.0）。
 
+### 3.4.1 Phase 27 / Phase 28 规划补充（2026-12-31 同步）
+
+2026-12-31 将沙箱执行面闭环与数字员工能力对齐正式写入内部开发计划 Phase 27 / Phase 28，均属**规划中**，不改变 v0.3.1 已交付范围。任务编号、排期与依赖以 NeoFlow 仓库 `docs/development-plan.md` 为准。
+
+| 窗口 | Phase / NF | 规划内容 | 前置 / 边界 |
+|---|---|---|---|
+| v0.4 | Phase 27：NF-263 ~ NF-268 | 沙箱指标计数补齐、恢复后策略保持、`neotask[flow]` 沙箱桥接、`neotask-sandbox` 1.0、UNTRUSTED 执行模式约定、Linux 跨面 E2E | 复用既有 sandbox 契约；沙箱运行时为 NeoTask 独立伴随版本 `neotask-sandbox`，不进入 NeoFlow |
+| v0.4 | Phase 28：NF-269 | workflow node 可选 `agent_version` 约束与 Scheduler semver 兼容匹配 | 契约先评审；未声明时行为不变 |
+| v0.5 | Phase 28：NF-270 ~ NF-272、NF-278 | `on_failure`（FAIL / FALLBACK / HUMAN）、run_context memory 契约与持久化、Blackboard/Session flow bridge、`control-request` `SIGNAL` 下发/ACK/result 路由 | NF-271/272 依赖 NeoTask 2.x 同步 1.14 core；NF-278 依赖 NF-245 / NF-249 与 NeoTask flow inbound `SIGNAL`；NF-273 / NF-276 在 v0.5 先行契约评审 |
+| v0.9 | Phase 28：NF-276 | `execution-context.budget`（`max_cost` / `max_tokens` / `currency`）与 run / 租户成本聚合、预算终止或降级判定 | 依赖 Phase 22 / 23 配额与身份；任务级强制仍由 NeoTask budget guard 承担 |
+| v1.0 | Phase 28：NF-273 ~ NF-275、NF-277 | `evaluation-result` 上报、Evals 跨 run / 租户只读 projection、受控反思循环、真实数字员工跨面 E2E 验收 | 依赖 NeoTask 2.x 同步 1.14 core、NF-270 与真实跨面基座；不以 mock 替代 |
+
+**跨面前置与边界**：`NeoTask 2.0.0 GA` 与 `NeoTask 2.x 同步 1.14 core`（Blackboard / Session / Evals / Checkpoint 回退 / 本地 analytics）是 NF-272 / NF-273 / NF-274 / NF-277 的前置；未同步前 `neotask[flow]` 不得宣称支持 1.14 能力。NeoFlow 只做控制面持久化、传播与只读投影，不重复实现本地存储、本地 analytics、评分语义或向量检索。
+
 ### 3.5 v0.5 Alpha
 
 **定位**：复杂 DAG 与恢复体系成形，Agent 进入只读影子模式。
@@ -402,14 +417,14 @@ flowchart LR
 | v0.2 | NF-028 ~ NF-033；NF-037 ~ NF-042 对接执行面；NF-043；NF-044 ~ NF-051；NF-052 ~ NF-061；NF-062 ~ NF-071；NF-072 ~ NF-081 最小子集；NF-082 ~ NF-090 部分；NF-123 ~ NF-132 的 Redis 适配器 | 控制面 MVP（无真实 NeoTask） |
 | v0.2.1（并入 v0.3） | Phase 25：NF-241 ~ NF-250 | NeoTask 2.0 `neotask[flow]` 执行面接入与真实跨面闭环 |
 | v0.3 | NF-072 ~ NF-081 收口；NF-082 ~ NF-090 收口；NF-091 ~ NF-103 部分；NF-104 ~ NF-109；NF-133 ~ NF-141 部分；NF-178 ~ NF-184；Phase 25：NF-244、NF-246 | 可靠执行 + 不可信执行准入 + 执行面控制通道 |
-| v0.4 | Phase 20：NF-185 ~ NF-196；Phase 25：NF-243、NF-246、NF-248 | 执行语义、运行历史与结果回传 |
-| v0.5 | Phase 21：NF-197 ~ NF-208；Phase 25：NF-249；NF-037 ~ NF-043 增强；NF-110 ~ NF-117；NF-118 ~ NF-122；NF-133 ~ NF-141 收口；NF-150 ~ NF-158 部分；NF-159 ~ NF-165 部分；NF-166 ~ NF-177 部分 | Alpha |
-| v0.9 | Phase 22：NF-209 ~ NF-218；Phase 23：NF-219 ~ NF-230；NF-123 ~ NF-132 收口；NF-142 ~ NF-149；NF-150 ~ NF-158 收口；NF-159 ~ NF-165 收口；NF-166 ~ NF-177 收口 | Beta |
-| v1.0 | Phase 24：NF-231 ~ NF-240；Phase 25：NF-251 ~ NF-252；生产验收与加固；补齐回填、SLA、多租户、Worker 池等生产必需能力 | GA |
+| v0.4 | Phase 20：NF-185 ~ NF-196；Phase 25：NF-243、NF-246、NF-248；Phase 27：NF-263 ~ NF-268；Phase 28：NF-269 | 执行语义、运行历史、结果回传、沙箱执行面闭环与 `agent_version` 约束 |
+| v0.5 | Phase 21：NF-197 ~ NF-208；Phase 25：NF-249；Phase 28：NF-270 ~ NF-272、NF-278（并启动 NF-273 / NF-276 契约评审）；NF-037 ~ NF-043 增强；NF-110 ~ NF-117；NF-118 ~ NF-122；NF-133 ~ NF-141 收口；NF-150 ~ NF-158 部分；NF-159 ~ NF-165 部分；NF-166 ~ NF-177 部分 | Alpha |
+| v0.9 | Phase 22：NF-209 ~ NF-218；Phase 23：NF-219 ~ NF-230；Phase 28：NF-276；NF-123 ~ NF-132 收口；NF-142 ~ NF-149；NF-150 ~ NF-158 收口；NF-159 ~ NF-165 收口；NF-166 ~ NF-177 收口 | Beta |
+| v1.0 | Phase 24：NF-231 ~ NF-240；Phase 25：NF-251 ~ NF-252；Phase 28：NF-273 ~ NF-275、NF-277；生产验收与加固；补齐回填、SLA、多租户、Worker 池等生产必需能力 | GA |
 | v1.x | 规模化与差异化能力；Phase 24/25 收口 | 规模化 |
-| v2.0 | 新增可视化编辑器任务组 | 2.0 |
+| v2.0 | Phase 26：NF-253 ~ NF-262（M1 ~ M4） | 2.0 |
 
-同一 NF 可跨版本增量交付；表中标注的是首批交付与收口版本。Phase 20 ~ Phase 25（NF-185 ~ NF-252）已作为 2026-12-05 增补写入 development-plan；后续新增任务编号仍须先确认，不擅自扩展现有 NF 范围。MQ/RPC 适配器仅在明确需求触发时新增。
+同一 NF 可跨版本增量交付；表中标注的是首批交付与收口版本。Phase 20 ~ Phase 25（NF-185 ~ NF-252）已作为 2026-12-05 增补写入 development-plan；Phase 26 ~ Phase 28（NF-253 ~ NF-278）已随 2026-12-31 数字员工能力对齐同步写入 development-plan。后续新增任务编号仍须先确认，不擅自扩展现有 NF 范围。MQ/RPC 适配器仅在明确需求触发时新增。
 
 ### 3.11 跨面闭环与 NeoTask 接入门禁
 

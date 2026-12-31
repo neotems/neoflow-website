@@ -6,7 +6,7 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 # NeoFlow Version Evolution Roadmap
 
 **Status**: Current public roadmap
-**Document version**: 1.4 (2026-12-25: synced to the v0.3.1 release, embedded contracts, and NeoTask 2.0 integration status)
+**Document version**: 1.5 (2026-12-31: synced Phase 27 / Phase 28 planning and the `SIGNAL` control-channel task)
 **Contract baseline**: HelpenX Shared Contracts 0.4.0
 **Execution interface**: HEPX-SC-INT-002
 **Related documents**: `docs/development-plan.md` in the NeoFlow repository (internal), [architecture.md](architecture.md), [database.md](database.md), [deployment.md](deployment.md)
@@ -18,6 +18,7 @@ description: NeoFlow version evolution, delivered capabilities, exit criteria, a
 - **Cross-plane closure has passed real acceptance**: the compatibility matrix and release gate for NeoFlow 0.3.x × NeoTask 2.0.x × Shared Contracts 0.4.0 are delivered. The real execution-plane path uses Redis Streams; NeoTask also provides HTTPS Webhook adapters (NeoFlow currently has no Webhook ingress endpoint).
 - **The sandbox execution runtime is deferred**: the control plane delivers trust-level/sandbox-policy pass-through, scheduling admission, fail-closed behavior when no capable instance exists, and execution proof validation; actual isolated execution is provided by a companion component or a later version and does not block the v0.3.0 release.
 - **v0.4 is the next key version**: it completes input/output, result persistence, run event history, persistent timers, Incident, and Worker/task version compatibility. Without this layer, complex DAGs, replay, and production diagnostics all lack a data foundation.
+- **Digital employee capability alignment and sandbox execution-plane closure are scheduled in Phase 27 / Phase 28 (both planned)**: Phase 27 covers sandbox execution-plane closure (`neotask-sandbox` 1.0, the flow bridge, and Linux cross-plane E2E, v0.4); Phase 28 covers `agent_version`, `on_failure`, run_context, the Blackboard/Session bridge, `evaluation-result`/Evals projection, controlled reflection, the budget contract, and cross-plane E2E (NF-269 ~ NF-277), plus NF-278 for `control-request` `SIGNAL` dispatch/ACK/result routing. Cross-plane tasks require NeoTask 2.x to sync 1.14 core and do not change the delivered v0.3.1 scope.
 - Before 1.0, four hard gates must be passed: crash consistency, execution semantic completeness, run diagnosability, and cross-plane consistency (see Section 10.1).
 - **Redis serves both task/event transport and caching**; the first and default transport is Redis Streams, Pub/Sub is not used for the task channel, and MQ is not treated as a parallel mainline.
 - **PostgreSQL is always the authoritative control plane state**; Redis only serves transport, caching, rate limiting, and rebuildable indexes, and never carries execution authorization; MQ/RPC retain only the Transport port, and implementation is triggered by later requirements.
@@ -47,12 +48,12 @@ flowchart LR
 | v0.2 | Single control plane, DAG connected to the execution plane, Redis transport/cache control plane MVP | Delivered (control plane) |
 | v0.2.1 | NeoTask execution plane integration: real consumer/reporter, two-instance closure, cross-repository integration tests | Merged into v0.3 (delivered by NeoTask 2.0 `neotask[flow]`) |
 | v0.3 | Lease/Fencing, restart recovery, safe reassignment, and untrusted execution admission | Released (0.3.0 / current patch 0.3.1; sandbox execution runtime deferred) |
-| v0.4 | Execution semantics and run history: input/output, result persistence, event history, timers, Incident, Worker version | Planned |
-| v0.5 | Complex DAG, triggers, human intervention, Artifact references, Agent shadow mode | Planned |
-| v0.9 | Multi-instance HA, node health monitoring, fair scheduling, identity and policy, OpenTelemetry, Agent-assisted recovery | Planned |
-| v1.0 | Production-ready scheduling control plane: backfill, SLA, multi-tenancy, Redis Streams GA | Planned |
+| v0.4 | Execution semantics and run history: input/output, result persistence, event history, timers, Incident, Worker version; Phase 27 sandbox execution-plane closure and Phase 28 `agent_version` constraint | Planned |
+| v0.5 | Complex DAG, triggers, human intervention, Artifact references, Agent shadow mode; Phase 28 `on_failure`, run_context, Blackboard/Session bridge, and `SIGNAL` control routing | Planned |
+| v0.9 | Multi-instance HA, node health monitoring, fair scheduling, identity and policy, OpenTelemetry, Agent-assisted recovery; Phase 28 budget contract and cost aggregation | Planned |
+| v1.0 | Production-ready scheduling control plane: backfill, SLA, multi-tenancy, Redis Streams GA; Phase 28 `evaluation-result`, Evals projection, controlled reflection, and digital employee cross-plane E2E | Planned |
 | v1.x | Scale-out scheduling, on-demand adapter expansion, restricted autonomous recovery | Planned |
-| v2.0 | Visual drag-and-drop orchestration and run views | Planned |
+| v2.0 | Visual drag-and-drop orchestration and run views; Phase 26 embedded React console (NF-253 ~ NF-262) | Planned |
 
 ### 1.2 Invariants
 
@@ -259,6 +260,20 @@ Exit criteria:
 
 Out of scope: conditional edges, `ANY_SUCCESS`/`N_OF_M`, dynamic fan-out, human forms, and visualization (v0.5/v2.0).
 
+### 3.4.1 Phase 27 / Phase 28 planning addendum (synced 2026-12-31)
+
+On 2026-12-31, sandbox execution-plane closure and digital employee capability alignment were formally added to the internal development plan as Phase 27 / Phase 28. Both are **planned** and do not change the delivered scope of v0.3.1. Task IDs, scheduling, and dependencies follow `docs/development-plan.md` in the NeoFlow repository.
+
+| Window | Phase / NF | Planned scope | Prerequisites / boundaries |
+|---|---|---|---|
+| v0.4 | Phase 27: NF-263 ~ NF-268 | Sandbox observability counters, policy preservation on recovery, `neotask[flow]` sandbox bridge, `neotask-sandbox` 1.0, UNTRUSTED execution-mode contract, Linux cross-plane E2E | Reuses existing sandbox contracts; the sandbox runtime is the independent NeoTask companion version `neotask-sandbox`, not part of NeoFlow |
+| v0.4 | Phase 28: NF-269 | Optional workflow node `agent_version` constraint and Scheduler semver compatibility matching | Contract review first; behavior unchanged when omitted |
+| v0.5 | Phase 28: NF-270 ~ NF-272, NF-278 | `on_failure` (FAIL / FALLBACK / HUMAN), run_context memory contract and persistence, Blackboard/Session flow bridge, `control-request` `SIGNAL` dispatch/ACK/result routing | NF-271/272 depend on NeoTask 2.x syncing 1.14 core; NF-278 depends on NF-245 / NF-249 and NeoTask flow inbound `SIGNAL`; NF-273 / NF-276 contract reviews start in v0.5 |
+| v0.9 | Phase 28: NF-276 | `execution-context.budget` (`max_cost` / `max_tokens` / `currency`), run/tenant cost aggregation, budget termination or degradation decisions | Depends on Phase 22 / 23 quotas and identity; task-level enforcement remains in NeoTask budget guard |
+| v1.0 | Phase 28: NF-273 ~ NF-275, NF-277 | `evaluation-result` reporting, Evals read-only projection across runs/tenants, controlled reflection loop, real digital employee cross-plane E2E acceptance | Depends on NeoTask 2.x syncing 1.14 core, NF-270, and the real cross-plane foundation; no mocks |
+
+**Cross-plane prerequisite and boundary**: `NeoTask 2.0.0 GA` and **NeoTask 2.x syncing 1.14 core** (Blackboard / Session / Evals / checkpoint rollback / local analytics) are prerequisites for NF-272 / NF-273 / NF-274 / NF-277; `neotask[flow]` must not claim 1.14 capability support before the sync lands. NeoFlow handles only control-plane persistence, propagation, and read-only projection; it does not reimplement local storage, local analytics, scoring semantics, or vector search.
+
 ### 3.5 v0.5 Alpha
 
 **Positioning**: Complex DAG and recovery system take shape; Agent enters read-only shadow mode.
@@ -402,14 +417,14 @@ Exit criteria:
 | v0.2 | NF-028 ~ NF-033; NF-037 ~ NF-042 execution plane connection; NF-043; NF-044 ~ NF-051; NF-052 ~ NF-061; NF-062 ~ NF-071; minimal subset of NF-072 ~ NF-081; part of NF-082 ~ NF-090; Redis adapter of NF-123 ~ NF-132 | Control plane MVP (no real NeoTask) |
 | v0.2.1 (merged into v0.3) | Phase 25: NF-241 ~ NF-250 | NeoTask 2.0 `neotask[flow]` execution plane integration and real cross-plane closure |
 | v0.3 | Closure of NF-072 ~ NF-081; closure of NF-082 ~ NF-090; part of NF-091 ~ NF-103; NF-104 ~ NF-109; part of NF-133 ~ NF-141; NF-178 ~ NF-184; Phase 25: NF-244, NF-246 | Reliable execution + untrusted execution admission + execution plane control channel |
-| v0.4 | Phase 20: NF-185 ~ NF-196; Phase 25: NF-243, NF-246, NF-248 | Execution semantics, run history, and result reporting |
-| v0.5 | Phase 21: NF-197 ~ NF-208; Phase 25: NF-249; NF-037 ~ NF-043 enhancements; NF-110 ~ NF-117; NF-118 ~ NF-122; closure of NF-133 ~ NF-141; part of NF-150 ~ NF-158; part of NF-159 ~ NF-165; part of NF-166 ~ NF-177 | Alpha |
-| v0.9 | Phase 22: NF-209 ~ NF-218; Phase 23: NF-219 ~ NF-230; closure of NF-123 ~ NF-132; NF-142 ~ NF-149; closure of NF-150 ~ NF-158; closure of NF-159 ~ NF-165; closure of NF-166 ~ NF-177 | Beta |
-| v1.0 | Phase 24: NF-231 ~ NF-240; Phase 25: NF-251 ~ NF-252; production acceptance and hardening; complete production-essential capabilities such as backfill, SLA, multi-tenancy, and Worker pools | GA |
+| v0.4 | Phase 20: NF-185 ~ NF-196; Phase 25: NF-243, NF-246, NF-248; Phase 27: NF-263 ~ NF-268; Phase 28: NF-269 | Execution semantics, run history, result reporting, sandbox execution-plane closure, and `agent_version` constraint |
+| v0.5 | Phase 21: NF-197 ~ NF-208; Phase 25: NF-249; Phase 28: NF-270 ~ NF-272, NF-278 (and start NF-273 / NF-276 contract reviews); NF-037 ~ NF-043 enhancements; NF-110 ~ NF-117; NF-118 ~ NF-122; closure of NF-133 ~ NF-141; part of NF-150 ~ NF-158; part of NF-159 ~ NF-165; part of NF-166 ~ NF-177 | Alpha |
+| v0.9 | Phase 22: NF-209 ~ NF-218; Phase 23: NF-219 ~ NF-230; Phase 28: NF-276; closure of NF-123 ~ NF-132; NF-142 ~ NF-149; closure of NF-150 ~ NF-158; closure of NF-159 ~ NF-165; closure of NF-166 ~ NF-177 | Beta |
+| v1.0 | Phase 24: NF-231 ~ NF-240; Phase 25: NF-251 ~ NF-252; Phase 28: NF-273 ~ NF-275, NF-277; production acceptance and hardening; complete production-essential capabilities such as backfill, SLA, multi-tenancy, and Worker pools | GA |
 | v1.x | Scale-out and differentiation capabilities; closure of Phase 24/25 | Scale-out |
-| v2.0 | New visual editor task group | 2.0 |
+| v2.0 | Phase 26: NF-253 ~ NF-262 (M1 ~ M4) | 2.0 |
 
-The same NF may be delivered incrementally across versions; the table marks the first delivery and closure versions. Phase 20 ~ Phase 25 (NF-185 ~ NF-252) have been written into development-plan as the 2026-12-05 addendum; newly added task numbers must still be confirmed first, and the existing NF scope must not be expanded arbitrarily. MQ/RPC adapters are added only when an explicit requirement triggers them.
+The same NF may be delivered incrementally across versions; the table marks the first delivery and closure versions. Phase 20 ~ Phase 25 (NF-185 ~ NF-252) have been written into development-plan as the 2026-12-05 addendum; Phase 26 ~ Phase 28 (NF-253 ~ NF-278) were synced into development-plan with the 2026-12-31 digital employee capability alignment. Newly added task numbers must still be confirmed first, and the existing NF scope must not be expanded arbitrarily. MQ/RPC adapters are added only when an explicit requirement triggers them.
 
 ### 3.11 Cross-plane closure and NeoTask integration gating
 
